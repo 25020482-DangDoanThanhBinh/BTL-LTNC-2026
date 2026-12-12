@@ -24,5 +24,5 @@ jobs:
           cache: 'maven'
       - name: Run Checkstyle
         run: mvn -B checkstyle:check
-      - name: Build and Run Unit Tests
-        run: mvn -B clean test
+      - name: Test and coverage
+        run: mvn -B clean verify
