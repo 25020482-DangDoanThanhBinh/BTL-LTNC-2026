@@ -1,0 +1,100 @@
+package com.btl.ltnc.server;
+
+import com.btl.ltnc.common.Request;
+import com.btl.ltnc.common.exception.AuthenticationException;
+import com.btl.ltnc.domain.User;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+import java.net.Socket;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.function.Consumer;
+
+/** Doc va ghi cho mot client. Gui qua hang doi nen client cham khong chan server. */
+public class ClientHandler implements Runnable, ClientContext {
+    private final Socket socket;
+    private final CommandRouter router;
+    private final Consumer<ClientHandler> onClose;
+    private final BlockingQueue<Serializable> outbox = new LinkedBlockingQueue<>(1000);
+    private volatile User user;
+
+    public ClientHandler(Socket socket, CommandRouter router, Consumer<ClientHandler> onClose) {
+        this.socket = socket;
+        this.router = router;
+        this.onClose = onClose;
+    }
+
+    @Override
+    public void login(User loggedIn) {
+        this.user = loggedIn;
+    }
+
+    @Override
+    public User user() throws AuthenticationException {
+        User current = user;
+        if (current == null || !current.isActive()) {
+            throw new AuthenticationException("Chua dang nhap hoac tai khoan bi khoa");
+        }
+        return current;
+    }
+
+    public boolean isLoggedIn() {
+        return user != null;
+    }
+
+    public void send(Serializable message) {
+        if (!outbox.offer(message)) {
+            close();
+        }
+    }
+
+    @Override
+    public void run() {
+        Thread writer = null;
+        try {
+            ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
+            out.flush();
+            ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+            writer = new Thread(() -> writeLoop(out));
+            writer.setDaemon(true);
+            writer.start();
+            while (!socket.isClosed()) {
+                if (in.readObject() instanceof Request.Call call) {
+                    send(router.route(call, this));
+                }
+            }
+        } catch (IOException | ClassNotFoundException ex) {
+            System.out.println("[Server] Client ngat ket noi");
+        } finally {
+            if (writer != null) {
+                writer.interrupt();
+            }
+            close();
+        }
+    }
+
+    private void writeLoop(ObjectOutputStream out) {
+        try {
+            while (true) {
+                out.writeObject(outbox.take());
+                out.reset();
+                out.flush();
+            }
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        } catch (IOException ex) {
+            close();
+        }
+    }
+
+    public void close() {
+        onClose.accept(this);
+        try {
+            socket.close();
+        } catch (IOException ignored) {
+            // socket da dong
+        }
+    }
+}
