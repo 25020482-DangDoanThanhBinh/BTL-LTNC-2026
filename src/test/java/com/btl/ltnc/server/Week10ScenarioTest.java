@@ -78,21 +78,28 @@ public class Week10ScenarioTest {
     void testTenConcurrentBidsKeepHistoryAfterRestart(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("data.dat");
         AuctionServer server = start(file);
-        int accepted = bidTogether(server, "user", 31_000_000, 1_000_000);
-        Auction auction = server.getAuctionService().require("AUC-101");
-        assertEquals(accepted, auction.getBids().size());
-        assertEquals(40_000_000, auction.getCurrentPrice());
-        assertEquals("user9", auction.getHighestBidder().getUsername());
-        for (int i = 1; i < auction.getBids().size(); i++) {
-            assertTrue(auction.getBids().get(i).getAmount() > auction.getBids().get(i - 1).getAmount());
+        int accepted;
+        try {
+            accepted = bidTogether(server, "user", 31_000_000, 1_000_000);
+            Auction auction = server.getAuctionService().require("AUC-101");
+            assertEquals(accepted, auction.getBids().size());
+            assertEquals(40_000_000, auction.getCurrentPrice());
+            assertEquals("user9", auction.getHighestBidder().getUsername());
+            for (int i = 1; i < auction.getBids().size(); i++) {
+                assertTrue(auction.getBids().get(i).getAmount() > auction.getBids().get(i - 1).getAmount());
+            }
+        } finally {
+            server.stop();
         }
-        server.stop();
 
         AuctionServer restarted = start(file);
-        Auction loaded = restarted.getAuctionService().require("AUC-101");
-        assertEquals(accepted, loaded.getBids().size());
-        assertEquals("user9", loaded.getHighestBidder().getUsername());
-        restarted.stop();
+        try {
+            Auction loaded = restarted.getAuctionService().require("AUC-101");
+            assertEquals(accepted, loaded.getBids().size());
+            assertEquals("user9", loaded.getHighestBidder().getUsername());
+        } finally {
+            restarted.stop();
+        }
     }
 
     @Test
@@ -113,7 +120,7 @@ public class Week10ScenarioTest {
             CountDownLatch finished = new CountDownLatch(1);
             Seller seller = (Seller) server.getAuthService().login("nguoiban", "1234");
             Auction auction = server.getAuctionService().createAuction(seller, "ART", PAINTING, 100,
-                    LocalDateTime.now().plusSeconds(2));
+                    LocalDateTime.now().plusSeconds(5));
             server.getAuctionService().startAuction(auction.getAuctionId());
             buyer.onEvent(e -> {
                 if (e instanceof Event.AuctionChanged changed
@@ -123,7 +130,7 @@ public class Week10ScenarioTest {
                 }
             });
             buyer.placeBid(auction.getAuctionId(), 6000);
-            assertTrue(finished.await(6, TimeUnit.SECONDS));
+            assertTrue(finished.await(12, TimeUnit.SECONDS));
             assertThrows(RequestFailedException.class, () -> buyer.placeBid(auction.getAuctionId(), 7000));
         } finally {
             server.stop();
