@@ -10,7 +10,7 @@ data/
 *.log
 
 # IntelliJ personal state
-.idea/workspace.xml
+.idea/
 
 # BlueJ files
 *.ctxt
