@@ -2,6 +2,17 @@
 
 Hệ thống đấu giá trực tuyến (Client–Server, Java 21, JavaFX), Lập trình Nâng cao, Nhóm 3.
 
+## Phạm vi
+
+Bản này dừng ở yêu cầu đến tuần 10. Các màn hình: đăng nhập, đăng ký, danh sách phiên, chi tiết và đặt giá, quản lý sản phẩm (Seller/Admin), quản lý người dùng (Admin).
+
+## Kiến trúc
+
+`JavaFX Controller → AuctionGateway → Socket → ClientHandler → CommandRouter → Command → Service → Domain`,
+chiều về: `Service → AuctionObserver → AuctionServer → Socket → AuctionStore → GUI`.
+
+Thao tác mạng từ GUI chạy ở luồng nền (`ui/Async`). Mỗi phiên có một `ReentrantLock` riêng.
+
 ## Chạy
 
 Cần JDK 21 và Maven. Chạy server trước, giao diện bắt buộc phải có server.
@@ -55,3 +66,31 @@ stateDiagram-v2
 - Factory Method: `factory.ItemCreator`
 - Observer: `service.AuctionObserver`, `server.AuctionServer`
 - Command: `server.command`
+
+## Hướng dẫn chức năng
+
+- **Bidder:** chọn phiên RUNNING, nhập giá, bấm "Dat gia". Giá và người dẫn đầu cập nhật trên mọi client.
+- **Seller:** mở "Quan ly san pham" để tạo, sửa, xóa (khi phiên OPEN), bắt đầu, kết thúc, xác nhận thanh toán, hủy phiên của mình.
+- **Admin:** quản lý mọi phiên; khóa và mở khóa tài khoản.
+
+## Test
+
+`mvn clean verify` chạy JUnit và JaCoCo (ngưỡng 60% dòng). Coverage **không tính** gói `ui`.
+Báo cáo nằm ở `target/site/jacoco/index.html`. `mvn checkstyle:check` kiểm tra quy ước code.
+
+## Kịch bản demo
+
+1. Chạy server và 3 client: `nguoiban`, `nguoimua1`, `nguoimua2`.
+2. Seller tạo phiên rồi bấm "Bat dau".
+3. `nguoimua1` đặt giá, `nguoimua2` thấy giá mới ngay, rồi đặt cao hơn.
+4. Seller bấm "Ket thuc"; màn hình chi tiết hiện người thắng.
+5. Tắt server, chạy lại, đăng nhập lại: phiên và giá vẫn còn.
+
+Phiên tạo từ giao diện tính thời lượng theo giờ; việc tự đóng khi hết giờ được chứng minh bằng `Week10ScenarioTest`.
+
+## Giới hạn đã biết
+
+- Số dư chỉ là giới hạn cho từng lần đặt giá, không trừ tiền; PAID là xác nhận thủ công.
+- Mật khẩu lưu và truyền dạng chữ thường; socket không mã hóa, chỉ dùng cho demo.
+- Server lưu file mỗi 2 giây, nên nếu bị tắt đột ngột có thể mất thay đổi vài giây cuối.
+- Chưa làm Auto-bidding, Anti-sniping, biểu đồ giá (phần tùy chọn).

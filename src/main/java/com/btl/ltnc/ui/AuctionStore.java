@@ -2,6 +2,8 @@ package com.btl.ltnc.ui;
 
 import com.btl.ltnc.common.AuctionDto;
 import com.btl.ltnc.common.Event;
+import java.util.ArrayList;
+import java.util.List;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -10,6 +12,23 @@ import javafx.collections.ObservableList;
 public class AuctionStore {
     private final ObservableList<AuctionDto> auctions = FXCollections.observableArrayList();
     private final ObservableList<String> log = FXCollections.observableArrayList();
+
+    private final List<Event> buffered = new ArrayList<>();
+    private boolean loading;
+
+    /** Giu lai su kien den trong luc dang tai danh sach de khong bi ghi de boi du lieu cu. */
+    public void beginLoad() {
+        loading = true;
+    }
+
+    public void finishLoad(List<AuctionDto> loaded) {
+        if (loaded != null) {
+            auctions.setAll(loaded);
+        }
+        loading = false;
+        buffered.forEach(this::apply);
+        buffered.clear();
+    }
 
     public ObservableList<AuctionDto> auctions() {
         return auctions;
@@ -20,13 +39,19 @@ public class AuctionStore {
     }
 
     public void receive(Event event) {
-        Platform.runLater(() -> apply(event));
+        Platform.runLater(() -> {
+            if (loading) {
+                buffered.add(event);
+            } else {
+                apply(event);
+            }
+        });
     }
 
     private void apply(Event event) {
         if (event instanceof Event.BidPlaced bid) {
             int i = indexOf(bid.auctionId());
-            if (i >= 0) {
+            if (i >= 0 && bid.amount() > auctions.get(i).currentPrice()) {
                 auctions.set(i, auctions.get(i).withBid(bid.bidder(), bid.amount()));
             }
             log.add(bid.bidder() + " dat " + Formatters.money(bid.amount()) + " cho " + bid.auctionId());

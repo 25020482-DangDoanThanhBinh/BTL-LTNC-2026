@@ -4,8 +4,8 @@ import com.btl.ltnc.client.Session;
 import com.btl.ltnc.common.AuctionDto;
 import com.btl.ltnc.common.AuctionStatus;
 import com.btl.ltnc.ui.App;
+import com.btl.ltnc.ui.Async;
 import com.btl.ltnc.ui.Formatters;
-import java.io.IOException;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -28,6 +28,7 @@ public class AuctionDetailController {
     @FXML
     private TextArea logArea;
     private AuctionDto auction;
+    private boolean sending;
 
     @FXML
     public void initialize() {
@@ -39,7 +40,7 @@ public class AuctionDetailController {
     void show(AuctionDto selected) {
         boolean switched = selected == null || auction == null || !auction.id().equals(selected.id());
         auction = selected;
-        boolean canBid = selected != null && selected.status() == AuctionStatus.RUNNING
+        boolean canBid = !sending && selected != null && selected.status() == AuctionStatus.RUNNING
                 && "BIDDER".equals(Session.getInstance().user().role());
         bidButton.setDisable(!canBid);
         if (selected == null) {
@@ -51,7 +52,7 @@ public class AuctionDetailController {
         infoLabel.setText(selected.details()
                 + "\nNguoi ban: " + selected.sellerName()
                 + "\nGia hien tai: " + Formatters.money(selected.currentPrice())
-                + "\nDan dau: " + (selected.leader() == null ? "Chua co" : selected.leader())
+                + leaderLine(selected)
                 + "\nGia toi thieu tiep theo: " + Formatters.money(selected.minNextBid())
                 + "\nPhi van chuyen: " + Formatters.money(selected.shippingFee())
                 + "\nKet thuc: " + Formatters.time(selected.endTime()));
@@ -61,18 +62,39 @@ public class AuctionDetailController {
         }
     }
 
+    private static String leaderLine(AuctionDto a) {
+        if (a.status() == AuctionStatus.CANCELED) {
+            return "\nPhien da bi huy";
+        }
+        boolean ended = a.status() == AuctionStatus.FINISHED || a.status() == AuctionStatus.PAID;
+        return (ended ? "\nNguoi thang: " : "\nDan dau: ") + (a.leader() == null ? "Chua co" : a.leader());
+    }
+
     @FXML
     private void handleBid() {
         if (auction == null) {
             return;
         }
+        double amount;
         try {
-            Session.getInstance().gateway().placeBid(auction.id(), Formatters.number(amountField.getText()));
-            messageLabel.setText("Dat gia thanh cong");
+            amount = Formatters.number(amountField.getText());
         } catch (NumberFormatException ex) {
             messageLabel.setText("So tien khong hop le");
-        } catch (IOException ex) {
-            messageLabel.setText(ex.getMessage());
+            return;
         }
+        String id = auction.id();
+        sending = true;
+        show(auction);
+        messageLabel.setText("Dang gui...");
+        Async.run(() -> {
+            Session.getInstance().gateway().placeBid(id, amount);
+            return "Dat gia thanh cong";
+        }, this::done, this::done);
+    }
+
+    private void done(String message) {
+        sending = false;
+        show(auction);
+        messageLabel.setText(message);
     }
 }
