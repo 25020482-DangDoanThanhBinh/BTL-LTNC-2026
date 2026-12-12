@@ -2,6 +2,7 @@ package com.btl.ltnc.ui.controller;
 
 import com.btl.ltnc.client.Session;
 import com.btl.ltnc.ui.App;
+import com.btl.ltnc.ui.Async;
 import com.btl.ltnc.ui.Formatters;
 import java.io.IOException;
 import javafx.collections.FXCollections;
@@ -35,16 +36,21 @@ public class RegisterController {
 
     @FXML
     private void handleRegister() {
+        double balance;
         try {
-            double balance = "BIDDER".equals(roleBox.getValue()) ? Formatters.number(balanceField.getText()) : 0;
-            Session.getInstance().connect().register(usernameField.getText(), passwordField.getText(),
-                    emailField.getText(), roleBox.getValue(), balance);
-            messageLabel.setText("Dang ky thanh cong, hay quay lai dang nhap");
+            balance = "BIDDER".equals(roleBox.getValue()) ? Formatters.number(balanceField.getText()) : 0;
         } catch (NumberFormatException ex) {
             messageLabel.setText("So du phai la so");
-        } catch (IOException ex) {
-            messageLabel.setText(ex.getMessage());
+            return;
         }
+        String username = usernameField.getText();
+        String password = passwordField.getText();
+        String email = emailField.getText();
+        String role = roleBox.getValue();
+        messageLabel.setText("Dang gui...");
+        Async.run(() -> Session.getInstance().connect().register(username, password, email, role, balance),
+                user -> messageLabel.setText("Dang ky thanh cong, hay quay lai dang nhap"),
+                messageLabel::setText);
     }
 
     @FXML

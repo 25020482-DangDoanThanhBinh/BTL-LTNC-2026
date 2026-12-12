@@ -1,8 +1,9 @@
 package com.btl.ltnc.ui.controller;
 
-import com.btl.ltnc.client.AuctionGateway;
 import com.btl.ltnc.client.Session;
+import com.btl.ltnc.common.UserDto;
 import com.btl.ltnc.ui.App;
+import com.btl.ltnc.ui.Async;
 import java.io.IOException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -18,15 +19,32 @@ public class LoginController {
     @FXML
     private Label messageLabel;
 
+    private boolean busy;
+
     @FXML
     private void handleLogin() {
+        if (busy) {
+            return;
+        }
+        busy = true;
+        messageLabel.setText("Dang dang nhap...");
+        String username = usernameField.getText();
+        String password = passwordField.getText();
+        Async.run(() -> Session.getInstance().connect().login(username, password), this::openMain,
+                error -> {
+                    busy = false;
+                    messageLabel.setText(error);
+                });
+    }
+
+    private void openMain(UserDto user) {
+        Session.getInstance().setUser(user);
+        App.newStore();
+        Session.getInstance().gateway().onEvent(App.store()::receive);
         try {
-            AuctionGateway gateway = Session.getInstance().connect();
-            Session.getInstance().setUser(gateway.login(usernameField.getText(), passwordField.getText()));
-            App.newStore();
-            gateway.onEvent(App.store()::receive);
             App.show("auction_list", 1100, 660);
         } catch (IOException ex) {
+            busy = false;
             messageLabel.setText(ex.getMessage());
         }
     }

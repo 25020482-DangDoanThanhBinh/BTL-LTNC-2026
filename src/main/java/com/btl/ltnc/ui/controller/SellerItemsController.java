@@ -7,6 +7,7 @@ import com.btl.ltnc.common.AuctionStatus;
 import com.btl.ltnc.common.ItemSpec;
 import com.btl.ltnc.common.UserDto;
 import com.btl.ltnc.ui.App;
+import com.btl.ltnc.ui.Async;
 import com.btl.ltnc.ui.Formatters;
 import java.io.IOException;
 import java.util.Map;
@@ -85,7 +86,11 @@ public class SellerItemsController {
     private ItemSpec spec() {
         String[] keys = ATTRS.get(typeBox.getValue());
         return new ItemSpec(nameField.getText(), descField.getText(), Formatters.number(priceField.getText()),
-                Map.of(keys[0], attr1Field.getText(), keys[1], attr2Field.getText()));
+                Map.of(keys[0], text(attr1Field), keys[1], text(attr2Field)));
+    }
+
+    private static String text(TextField field) {
+        return field.getText() == null ? "" : field.getText();
     }
 
     private interface Action {
@@ -93,14 +98,11 @@ public class SellerItemsController {
     }
 
     private void perform(Action action) {
-        try {
+        messageLabel.setText("Dang gui...");
+        Async.run(() -> {
             action.run(Session.getInstance().gateway());
-            messageLabel.setText("Thanh cong");
-        } catch (NumberFormatException ex) {
-            messageLabel.setText("Vui long nhap dung dinh dang so");
-        } catch (IOException ex) {
-            messageLabel.setText(ex.getMessage());
-        }
+            return "Thanh cong";
+        }, messageLabel::setText, messageLabel::setText);
     }
 
     private void onSelected(Function<String, Action> action) {
@@ -114,14 +116,27 @@ public class SellerItemsController {
 
     @FXML
     private void handleCreate() {
-        perform(g -> g.createAuction(typeBox.getValue(), spec(), Formatters.number(incrementField.getText()),
-                (long) Formatters.number(hoursField.getText())));
+        try {
+            String type = typeBox.getValue();
+            ItemSpec spec = spec();
+            double increment = Formatters.number(incrementField.getText());
+            long hours = (long) Formatters.number(hoursField.getText());
+            perform(g -> g.createAuction(type, spec, increment, hours));
+        } catch (NumberFormatException ex) {
+            messageLabel.setText("Vui long nhap dung dinh dang so");
+        }
     }
 
     @FXML
     private void handleUpdate() {
-        onSelected(id -> g -> g.updateAuction(id, typeBox.getValue(), spec(),
-                Formatters.number(incrementField.getText())));
+        try {
+            String type = typeBox.getValue();
+            ItemSpec spec = spec();
+            double increment = Formatters.number(incrementField.getText());
+            onSelected(id -> g -> g.updateAuction(id, type, spec, increment));
+        } catch (NumberFormatException ex) {
+            messageLabel.setText("Vui long nhap dung dinh dang so");
+        }
     }
 
     @FXML

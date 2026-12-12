@@ -4,6 +4,7 @@ import com.btl.ltnc.client.Session;
 import com.btl.ltnc.common.AuctionDto;
 import com.btl.ltnc.common.UserDto;
 import com.btl.ltnc.ui.App;
+import com.btl.ltnc.ui.Async;
 import com.btl.ltnc.ui.Formatters;
 import java.io.IOException;
 import javafx.application.Platform;
@@ -58,11 +59,12 @@ public class AuctionListController {
             Platform.runLater(this::restoreSelection);
         });
         table.setItems(App.store().auctions());
-        try {
-            App.store().auctions().setAll(Session.getInstance().gateway().listAuctions());
-        } catch (IOException ex) {
-            messageLabel.setText(ex.getMessage());
-        }
+        App.store().beginLoad();
+        Async.run(() -> Session.getInstance().gateway().listAuctions(), App.store()::finishLoad,
+                error -> {
+                    App.store().finishLoad(null);
+                    messageLabel.setText(error);
+                });
     }
 
     private void restoreSelection() {

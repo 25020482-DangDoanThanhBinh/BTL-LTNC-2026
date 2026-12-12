@@ -2,7 +2,7 @@ package com.btl.ltnc.ui.controller;
 
 import com.btl.ltnc.client.Session;
 import com.btl.ltnc.common.UserDto;
-import java.io.IOException;
+import com.btl.ltnc.ui.Async;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -33,11 +33,8 @@ public class AdminUsersController {
     }
 
     private void reload() {
-        try {
-            table.setItems(FXCollections.observableArrayList(Session.getInstance().gateway().listUsers()));
-        } catch (IOException ex) {
-            messageLabel.setText(ex.getMessage());
-        }
+        Async.run(() -> Session.getInstance().gateway().listUsers(),
+                users -> table.setItems(FXCollections.observableArrayList(users)), messageLabel::setText);
     }
 
     private void setActive(boolean active) {
@@ -46,13 +43,13 @@ public class AdminUsersController {
             messageLabel.setText("Hay chon mot tai khoan");
             return;
         }
-        try {
+        Async.run(() -> {
             Session.getInstance().gateway().setUserActive(selected.id(), active);
-            messageLabel.setText("Da cap nhat");
+            return "Da cap nhat";
+        }, message -> {
+            messageLabel.setText(message);
             reload();
-        } catch (IOException ex) {
-            messageLabel.setText(ex.getMessage());
-        }
+        }, messageLabel::setText);
     }
 
     @FXML
