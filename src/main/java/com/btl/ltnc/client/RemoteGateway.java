@@ -41,8 +41,8 @@ public class RemoteGateway implements AuctionGateway {
     }
 
     @Override
-    public void createAuction(String type, ItemSpec spec, double increment, long hours) throws IOException {
-        client.send(new Request.CreateAuction(type, spec, increment, hours));
+    public String createAuction(String type, ItemSpec spec, double increment, long hours) throws IOException {
+        return (String) client.send(new Request.CreateAuction(type, spec, increment, hours));
     }
 
     @Override
@@ -75,6 +75,11 @@ public class RemoteGateway implements AuctionGateway {
     @Override
     public void onEvent(Consumer<Event> listener) {
         client.onEvent(listener);
+    }
+
+    @Override
+    public void onDisconnect(Runnable action) {
+        client.onDisconnect(action);
     }
 
     @Override

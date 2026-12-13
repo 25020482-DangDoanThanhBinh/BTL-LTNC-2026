@@ -20,7 +20,7 @@ public interface AuctionGateway extends AutoCloseable {
 
     void placeBid(String auctionId, double amount) throws IOException;
 
-    void createAuction(String type, ItemSpec spec, double increment, long hours) throws IOException;
+    String createAuction(String type, ItemSpec spec, double increment, long hours) throws IOException;
 
     void updateAuction(String auctionId, String type, ItemSpec spec, double increment) throws IOException;
 
@@ -33,6 +33,8 @@ public interface AuctionGateway extends AutoCloseable {
     void setUserActive(String userId, boolean active) throws IOException;
 
     void onEvent(Consumer<Event> listener);
+
+    void onDisconnect(Runnable action);
 
     boolean isConnected();
 
