@@ -27,7 +27,7 @@ public class Electronics extends Item {
 
     @Override
     public String getItemDetails() {
-        return "Loại sản phẩm: Đồ điện tử\nTên sản phẩm: " + getName()
+        return "Loại sản phẩm: Đồ điện tử\nTên sản phẩm: " + getName() + descriptionLine()
                 + "\nThương hiệu: " + brand + "\nThời hạn bảo hành: " + warrantyMonths + " tháng";
     }
 

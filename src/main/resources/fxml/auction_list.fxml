@@ -16,6 +16,7 @@
         <HBox spacing="10" style="-fx-padding: 12;">
             <Label fx:id="userLabel"/>
             <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="reloadButton" text="Tải lại danh sách" onAction="#handleReload"/>
             <Button fx:id="itemsButton" text="Quản lý sản phẩm" onAction="#handleItems"/>
             <Button fx:id="usersButton" text="Quản lý người dùng" onAction="#handleUsers"/>
             <Button text="Đăng xuất" onAction="#handleLogout"/>

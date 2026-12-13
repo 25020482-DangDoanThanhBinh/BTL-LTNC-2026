@@ -3,6 +3,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.layout.HBox?>
@@ -26,12 +27,12 @@
     <GridPane hgap="8" vgap="6">
         <Label text="Loại sản phẩm" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
         <ComboBox fx:id="typeBox" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-        <Label text="Thời lượng (giờ)" minWidth="130" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+        <Label text="Thời lượng (giờ, chỉ áp dụng khi tạo mới)" wrapText="true" minWidth="130" maxWidth="170" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
         <TextField fx:id="hoursField" promptText="vd: 2" prefWidth="260" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
         <Label text="Tên sản phẩm" minWidth="130" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
         <TextField fx:id="nameField" promptText="vd: MacBook Pro M3" prefWidth="260" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-        <Label text="Mô tả" minWidth="130" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
-        <TextField fx:id="descField" promptText="vd: Máy đẹp 99%" prefWidth="260" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+        <Label text="Mô tả" minWidth="130" GridPane.valignment="TOP" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+        <TextArea fx:id="descField" promptText="vd: Máy đẹp 99%, còn bảo hành" prefWidth="260" prefRowCount="3" wrapText="true" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
         <Label text="Giá khởi điểm (VND)" minWidth="130" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
         <TextField fx:id="priceField" promptText="vd: 30.000.000" prefWidth="260" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
         <Label text="Bước giá (VND)" minWidth="130" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
@@ -48,8 +49,10 @@
         <Button fx:id="deleteButton" text="Xóa" onAction="#handleDelete"/>
         <Button fx:id="startButton" text="Bắt đầu" onAction="#handleStart"/>
         <Button fx:id="finishButton" text="Kết thúc" onAction="#handleFinish"/>
-        <Button fx:id="payButton" text="Thanh toán" onAction="#handlePay"/>
+        <Button fx:id="payButton" text="Xác nhận thanh toán" onAction="#handlePay"/>
         <Button fx:id="cancelButton" text="Hủy phiên" onAction="#handleCancel"/>
+        <Button fx:id="clearButton" text="Làm mới biểu mẫu" onAction="#handleClear"/>
+        <Button fx:id="refreshButton" text="Tải dữ liệu mới" onAction="#handleRefreshForm"/>
     </HBox>
     <Label fx:id="reasonLabel" wrapText="true"/>
     <Label fx:id="messageLabel" wrapText="true"/>

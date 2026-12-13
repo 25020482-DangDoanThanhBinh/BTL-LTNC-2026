@@ -10,7 +10,7 @@ import javafx.util.StringConverter;
 
 /** Dinh dang hien thi. Chi doi chu hien thi, gia tri luu va gui qua mang van la ma tieng Anh. */
 public final class Formatters {
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm dd/MM");
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final Locale VIETNAM = Locale.forLanguageTag("vi-VN");
     private Formatters() {
     }

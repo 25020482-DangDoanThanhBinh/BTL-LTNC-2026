@@ -7,6 +7,7 @@ import com.btl.ltnc.ui.Async;
 import com.btl.ltnc.ui.Notice;
 import java.io.IOException;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -19,21 +20,34 @@ public class LoginController {
     private PasswordField passwordField;
     @FXML
     private Label messageLabel;
+    @FXML
+    private Button loginButton;
+    @FXML
+    private Button registerButton;
 
     private boolean busy;
+
+    /** Dang gui yeu cau thi khoa o nhap va nut, de khong sua hay chuyen man hinh giua chung. */
+    private void setBusy(boolean value) {
+        busy = value;
+        usernameField.setDisable(value);
+        passwordField.setDisable(value);
+        loginButton.setDisable(value);
+        registerButton.setDisable(value);
+    }
 
     @FXML
     private void handleLogin() {
         if (busy) {
             return;
         }
-        busy = true;
+        setBusy(true);
         Notice.info(messageLabel, "Đang đăng nhập…");
         String username = usernameField.getText();
         String password = passwordField.getText();
         Async.run(() -> Session.getInstance().connect().login(username, password), this::openMain,
                 error -> {
-                    busy = false;
+                    setBusy(false);
                     Notice.error(messageLabel, error);
                 });
     }
@@ -46,7 +60,7 @@ public class LoginController {
         try {
             App.show("auction_list", 1100, 660);
         } catch (IOException ex) {
-            busy = false;
+            setBusy(false);
             Notice.error(messageLabel, "Không mở được màn hình chính. Vui lòng thử lại.");
         }
     }

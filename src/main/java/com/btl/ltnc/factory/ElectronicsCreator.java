@@ -9,6 +9,6 @@ public class ElectronicsCreator implements ItemCreator {
     @Override
     public Item create(String itemId, ItemSpec spec) {
         return new Electronics(itemId, spec, ItemCreator.attr(spec, "brand"),
-                ItemCreator.wholeAttr(spec, "warrantyMonths", "Số tháng bảo hành"));
+                ItemCreator.wholeAttr(spec, "warrantyMonths", "Số tháng bảo hành", 0, 120));
     }
 }

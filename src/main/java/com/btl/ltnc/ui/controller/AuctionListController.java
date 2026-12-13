@@ -28,6 +28,8 @@ public class AuctionListController {
     @FXML
     private Button usersButton;
     @FXML
+    private Button reloadButton;
+    @FXML
     private TableView<AuctionDto> table;
     @FXML
     private TableColumn<AuctionDto, String> idColumn;
@@ -41,6 +43,7 @@ public class AuctionListController {
     private AuctionDetailController detailController;
     private String selectedId;
     private boolean updating;
+    private boolean autoSelected;
 
     @FXML
     public void initialize() {
@@ -52,10 +55,17 @@ public class AuctionListController {
         show(usersButton, "ADMIN".equals(user.role()));
         AuctionTables.columns(idColumn, nameColumn, priceColumn, statusColumn);
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) -> {
-            if (selected != null && !updating) {
-                selectedId = selected.id();
-                detailController.show(selected);
+            if (updating) {
+                return;
             }
+            if (selected == null) {
+                selectedId = null;
+                detailController.show(null);
+                return;
+            }
+            autoSelected = true;
+            selectedId = selected.id();
+            detailController.show(selected);
         });
         App.store().auctions().addListener((ListChangeListener<AuctionDto>) change -> {
             updating = true;
@@ -63,6 +73,13 @@ public class AuctionListController {
         });
         table.setItems(App.store().auctions());
         App.store().offline().addListener((obs, old, lost) -> showOffline());
+        show(reloadButton, false);
+        load();
+    }
+
+    /** Tai danh sach phien. Neu loi thi hien nut Tai lai de thu lai ma khong can dang nhap lai. */
+    private void load() {
+        show(reloadButton, false);
         App.store().beginLoad();
         table.setPlaceholder(new Label("Đang tải danh sách phiên..."));
         Async.run(() -> Session.getInstance().gateway().listAuctions(), loaded -> {
@@ -71,8 +88,14 @@ public class AuctionListController {
         }, error -> {
             App.store().finishLoad(null);
             table.setPlaceholder(new Label("Không tải được danh sách phiên."));
+            show(reloadButton, true);
             Notice.error(messageLabel, error);
         });
+    }
+
+    @FXML
+    private void handleReload() {
+        load();
     }
 
     private void showOffline() {
@@ -82,8 +105,9 @@ public class AuctionListController {
     private void restoreSelection() {
         updating = false;
         int i = App.store().indexOf(selectedId);
-        if (i < 0 && selectedId == null && !App.store().auctions().isEmpty()) {
+        if (i < 0 && selectedId == null && !autoSelected && !App.store().auctions().isEmpty()) {
             i = 0;
+            autoSelected = true;
             selectedId = App.store().auctions().get(0).id();
         }
         if (i >= 0) {

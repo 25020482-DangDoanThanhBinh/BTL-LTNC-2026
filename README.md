@@ -117,4 +117,9 @@ Phiên tạo từ giao diện tính thời lượng theo giờ; việc tự đó
 - Chưa làm Auto-bidding, Anti-sniping, biểu đồ giá (phần tùy chọn).
 - Đếm ngược tính theo đồng hồ máy client; server mới là nơi quyết định phiên đã hết giờ.
 - Menu chuột phải trong ô nhập do JavaFX cung cấp nên có thể hiện tiếng Anh.
+- Server đọc đối tượng từ socket bằng `ObjectInputStream` mà chưa giới hạn các lớp được phép (`ObjectInputFilter`), nên chỉ chạy trong mạng tin cậy, không mở ra mạng công cộng.
+- Tiền dùng kiểu `double` (đủ cho phạm vi môn học); nếu làm thật nên dùng `long` hoặc `BigDecimal`.
+- Nhật ký "cập nhật trực tiếp" chỉ có từ lúc đăng nhập và chỉ hiện của phiên đang xem; không phải toàn bộ lịch sử đấu giá.
+- Mất kết nối thì chưa tự kết nối lại; nút "Tải lại danh sách" chỉ giúp khi lần tải đầu bị lỗi, mất kết nối thì cần đăng nhập lại.
+- Giới hạn thuộc tính sản phẩm: bảo hành 0–120 tháng, năm sáng tác từ 1000 đến năm hiện tại, số km 0–2.000.000.
 - Chưa có bộ lọc trạng thái trên danh sách phiên (mục làm đẹp, đã cắt).

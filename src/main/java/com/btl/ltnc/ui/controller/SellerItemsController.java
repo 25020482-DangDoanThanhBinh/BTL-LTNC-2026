@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import javafx.application.Platform;
+import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.transformation.FilteredList;
@@ -26,7 +27,9 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
 
 /** Seller quan ly san pham cua minh; Admin quan ly moi phien. */
 public class SellerItemsController {
@@ -51,7 +54,7 @@ public class SellerItemsController {
     @FXML
     private TextField nameField;
     @FXML
-    private TextField descField;
+    private TextArea descField;
     @FXML
     private TextField priceField;
     @FXML
@@ -86,9 +89,19 @@ public class SellerItemsController {
     private Button payButton;
     @FXML
     private Button cancelButton;
+    @FXML
+    private Button clearButton;
+    @FXML
+    private Button refreshButton;
     private String selectedId;
     private AuctionDto filled;
     private boolean updating;
+    private boolean busy;
+    private boolean canCreate;
+    private boolean dirty;
+    private boolean conflict;
+    private boolean programmatic;
+    private boolean resetting;
 
     @FXML
     public void initialize() {
@@ -100,14 +113,25 @@ public class SellerItemsController {
         typeBox.getSelectionModel().select("ELECTRONICS");
         showAttributes("ELECTRONICS");
         hoursField.setText("2");
-        createButton.setDisable(!"SELLER".equals(user.role()));
+        canCreate = "SELLER".equals(user.role());
         table.setPlaceholder(new Label("Chưa có phiên đấu giá nào."));
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, a) -> {
-            if (a != null && !updating) {
-                selectedId = a.id();
-                fill(a);
-                updateButtons();
+            if (updating || resetting) {
+                return;
             }
+            boolean other = filled == null || !filled.id().equals(a == null ? null : a.id());
+            if (dirty && (a == null || other)) {
+                // dang co chu go chua luu: hoi truoc khi roi di (hoi sau khi su kien chon da xong)
+                Platform.runLater(() -> askBeforeLeaving(a == null ? null : a.id()));
+                return;
+            }
+            if (a == null) {
+                resetForm(); // bo chon thu cong: ve han trang thai tao moi, khong giu du lieu cu
+                return;
+            }
+            selectedId = a.id();
+            fill(a);
+            updateButtons();
         });
         FilteredList<AuctionDto> own = new FilteredList<>(App.store().auctions(),
                 a -> "ADMIN".equals(user.role()) || a.sellerId().equals(user.id()));
@@ -116,7 +140,80 @@ public class SellerItemsController {
             Platform.runLater(this::restoreSelection);
         });
         table.setItems(own);
+        ChangeListener<String> touched = (obs, old, now) -> markDirty();
+        for (TextInputControl field : new TextInputControl[] {nameField, descField, priceField, incrementField,
+                attr1Field, attr2Field}) {
+            field.textProperty().addListener(touched);
+        }
+        typeBox.valueProperty().addListener((obs, old, now) -> markDirty());
+        dirty = false;
         updateButtons();
+    }
+
+    /** Nguoi dung tu sua form (khong phai do chuong trinh dien) thi coi la co thay doi chua luu. */
+    private void markDirty() {
+        if (!programmatic) {
+            dirty = true;
+        }
+    }
+
+    private AuctionDto find(String id) {
+        for (AuctionDto a : table.getItems()) {
+            if (a.id().equals(id)) {
+                return a;
+            }
+        }
+        return null;
+    }
+
+    private boolean askDiscard() {
+        return Dialogs.confirm(table.getScene().getWindow(), "Bạn đang có thay đổi chưa lưu.",
+                "Bạn có muốn bỏ các thay đổi này và tiếp tục không?", "Bỏ thay đổi", "Tiếp tục chỉnh sửa");
+    }
+
+    /** Chua co thay doi nao bi mat neu nguoi dung chon Tiep tuc chinh sua: giu nguyen dong cu. */
+    private void askBeforeLeaving(String targetId) {
+        if (askDiscard()) {
+            dirty = false;
+            AuctionDto target = find(targetId);
+            if (target == null) {
+                resetForm();
+            } else {
+                selectedId = target.id();
+                fill(target);
+                updateButtons();
+            }
+            return;
+        }
+        resetting = true;
+        try {
+            AuctionDto old = find(selectedId);
+            if (old == null) {
+                table.getSelectionModel().clearSelection();
+            } else {
+                table.getSelectionModel().select(old);
+            }
+        } finally {
+            resetting = false;
+        }
+        updateButtons();
+    }
+
+    /** Dung truoc khi lam viec khac voi form: co chu chua luu thi hoi, dong y thi bo chu do. */
+    private boolean discardOk() {
+        if (!dirty) {
+            return true;
+        }
+        if (!askDiscard()) {
+            return false;
+        }
+        AuctionDto current = find(selectedId);
+        if (current == null) {
+            resetForm();
+        } else {
+            load(current);
+        }
+        return true;
     }
 
     private void showAttributes(String type) {
@@ -124,6 +221,8 @@ public class SellerItemsController {
         attr2Label.setText(Formatters.attribute(ATTRS.get(type)[1]));
         attr1Field.setPromptText(EXAMPLES.get(type)[0]);
         attr2Field.setPromptText(EXAMPLES.get(type)[1]);
+        attr1Field.clear();
+        attr2Field.clear();
     }
 
     private void restoreSelection() {
@@ -142,7 +241,35 @@ public class SellerItemsController {
                 return;
             }
         }
+        if (id != null && filled != null && filled.id().equals(id)) {
+            resetForm(); // phien dang hien trong form da bi xoa
+            return;
+        }
         table.getSelectionModel().clearSelection();
+        updateButtons();
+    }
+
+    /** Dua form ve trang thai tao moi. Dung chung cho nut Lam moi, sau khi xoa va khi phien bi xoa. */
+    private void resetForm() {
+        resetting = true;
+        programmatic = true;
+        try {
+            table.getSelectionModel().clearSelection();
+            selectedId = null;
+            filled = null;
+            typeBox.getSelectionModel().select("ELECTRONICS");
+            showAttributes("ELECTRONICS");
+            nameField.clear();
+            descField.clear();
+            priceField.clear();
+            incrementField.clear();
+            hoursField.setText("2");
+        } finally {
+            programmatic = false;
+            resetting = false;
+        }
+        dirty = false;
+        conflict = false;
         updateButtons();
     }
 
@@ -150,31 +277,89 @@ public class SellerItemsController {
     private void updateButtons() {
         AuctionDto a = table.getSelectionModel().getSelectedItem();
         AuctionStatus s = a == null ? null : a.status();
-        editButton.setDisable(s != AuctionStatus.OPEN);
-        deleteButton.setDisable(s != AuctionStatus.OPEN);
-        startButton.setDisable(s != AuctionStatus.OPEN);
-        finishButton.setDisable(s != AuctionStatus.RUNNING);
-        payButton.setDisable(s != AuctionStatus.FINISHED || a.leader() == null);
-        cancelButton.setDisable(s != AuctionStatus.OPEN && s != AuctionStatus.RUNNING);
+        createButton.setDisable(busy || !canCreate || a != null);
+        clearButton.setDisable(busy);
+        refreshButton.setDisable(busy || !conflict);
+        editButton.setDisable(busy || conflict || s != AuctionStatus.OPEN);
+        deleteButton.setDisable(busy || s != AuctionStatus.OPEN);
+        startButton.setDisable(busy || s != AuctionStatus.OPEN);
+        finishButton.setDisable(busy || s != AuctionStatus.RUNNING);
+        payButton.setDisable(busy || s != AuctionStatus.FINISHED || a.leader() == null);
+        cancelButton.setDisable(busy || (s != AuctionStatus.OPEN && s != AuctionStatus.RUNNING));
+        // O nhap chi bat khi that su sua duoc: dang tao moi (Seller) hoac dang chon phien chua bat dau.
+        boolean editable = !busy && !conflict && (a == null ? canCreate : s == AuctionStatus.OPEN);
+        hoursField.setDisable(!editable || a != null);
+        typeBox.setDisable(!editable);
+        nameField.setDisable(!editable);
+        descField.setDisable(!editable);
+        priceField.setDisable(!editable);
+        incrementField.setDisable(!editable);
+        attr1Field.setDisable(!editable);
+        attr2Field.setDisable(!editable);
+        table.setDisable(busy);
         String reason = Hints.manage(s, a != null && a.leader() != null);
-        reasonLabel.setText(createButton.isDisabled() ? reason + " Chỉ Người bán mới tạo được sản phẩm." : reason);
-        feeLabel.setText(a == null ? "" : "Phí vận chuyển (tự tính): " + Formatters.money(a.shippingFee()));
+        if (busy) {
+            reason = "Đang xử lý…";
+        } else if (conflict) {
+            reason = "Phiên này vừa được thay đổi từ nơi khác. Bấm 'Tải dữ liệu mới' rồi hãy sửa tiếp.";
+        } else if (!canCreate) {
+            if (a == null) {
+                reason += " Quản trị viên không tạo sản phẩm; hãy chọn một phiên có sẵn.";
+            }
+        } else if (a != null) {
+            reason += " Muốn tạo sản phẩm mới, hãy bấm 'Làm mới biểu mẫu'.";
+        }
+        reasonLabel.setText(reason);
+        feeLabel.setText(a == null ? "" : "Phí vận chuyển của phiên đã chọn: " + Formatters.money(a.shippingFee()));
     }
 
     /** Chi dien form khi chon phien khac hoac san pham doi, de su kien dat gia khong ghi de chu dang go. */
     private void fill(AuctionDto a) {
-        if (filled != null && filled.id().equals(a.id()) && filled.spec().equals(a.spec())
+        boolean same = filled != null && filled.id().equals(a.id());
+        if (same && filled.spec().equals(a.spec()) && filled.category().equals(a.category())
                 && filled.increment() == a.increment()) {
             return;
         }
-        filled = a;
-        typeBox.getSelectionModel().select(a.category());
-        nameField.setText(a.spec().name());
-        descField.setText(a.spec().description());
-        priceField.setText(Formatters.amount(a.spec().startingPrice()));
-        incrementField.setText(Formatters.amount(a.increment()));
-        attr1Field.setText(a.attrs().get(ATTRS.get(a.category())[0]));
-        attr2Field.setText(a.attrs().get(ATTRS.get(a.category())[1]));
+        if (same && dirty) {
+            // Co noi khac vua sua phien nay trong luc ban dang go: khong ghi de, de nguoi dung tu quyet dinh.
+            conflict = true;
+            Notice.error(messageLabel, "Phiên này vừa được thay đổi từ nơi khác. "
+                    + "Chữ bạn đang nhập chưa bị mất; bấm 'Tải dữ liệu mới' nếu muốn lấy bản mới.");
+            return;
+        }
+        load(a);
+    }
+
+    /** Dien form tu du lieu cua server; sau do form coi nhu chua sua gi. */
+    private void load(AuctionDto a) {
+        programmatic = true;
+        try {
+            filled = a;
+            typeBox.getSelectionModel().select(a.category());
+            nameField.setText(a.spec().name());
+            descField.setText(a.spec().description());
+            priceField.setText(Formatters.amount(a.spec().startingPrice()));
+            incrementField.setText(Formatters.amount(a.increment()));
+            attr1Field.setText(a.attrs().get(ATTRS.get(a.category())[0]));
+            attr2Field.setText(a.attrs().get(ATTRS.get(a.category())[1]));
+        } finally {
+            programmatic = false;
+        }
+        dirty = false;
+        conflict = false;
+    }
+
+    @FXML
+    private void handleRefreshForm() {
+        for (AuctionDto a : table.getItems()) {
+            if (a.id().equals(selectedId)) {
+                load(a);
+                messageLabel.setText("");
+                updateButtons();
+                return;
+            }
+        }
+        resetForm();
     }
 
     private ItemSpec spec() {
@@ -203,7 +388,7 @@ public class SellerItemsController {
         return Long.parseLong(text);
     }
 
-    private static String text(TextField field) {
+    private static String text(TextInputControl field) {
         return field.getText() == null ? "" : field.getText();
     }
 
@@ -212,30 +397,60 @@ public class SellerItemsController {
         String run(AuctionGateway gateway) throws IOException;
     }
 
-    private void perform(Action action, String done) {
+    /** Mot lan chi gui mot yeu cau; trong luc cho thi khoa moi nut de khong tao trung. */
+    private void perform(Action action, String done, boolean savesForm) {
+        if (busy) {
+            return;
+        }
+        boolean wasDirty = dirty;
+        if (savesForm) {
+            dirty = false; // form dang duoc gui di; su kien do chinh minh gay ra khong tinh la xung dot
+        }
+        busy = true;
+        updateButtons();
         Notice.info(messageLabel, "Đang xử lý…");
         Consumer<String> succeeded = id -> {
-            select(id);
+            busy = false;
+            boolean stale = !savesForm && dirty; // thao tac khong luu form nhung form con chu cu
+            if (id == null) {
+                resetForm(); // vua xoa phien: khong de du lieu phien da xoa trong form
+            } else {
+                AuctionDto latest = stale ? find(id) : null;
+                if (latest != null) {
+                    load(latest);
+                }
+                select(id);
+            }
             Notice.success(messageLabel, done);
         };
-        Async.run(() -> action.run(Session.getInstance().gateway()), succeeded,
-                error -> Notice.error(messageLabel, error));
+        Async.run(() -> action.run(Session.getInstance().gateway()), succeeded, error -> {
+            busy = false;
+            dirty = wasDirty;
+            updateButtons();
+            Notice.error(messageLabel, error);
+        });
     }
 
-    private void onSelected(Function<String, Action> action, String done) {
+    private void onSelected(Function<String, Action> action, String done, boolean savesForm) {
         AuctionDto selected = table.getSelectionModel().getSelectedItem();
         if (selected == null) {
             Notice.error(messageLabel, "Vui lòng chọn phiên đấu giá");
             return;
         }
-        perform(action.apply(selected.id()), done);
+        perform(action.apply(selected.id()), done, savesForm);
     }
 
     private void changeStatus(AuctionStatus target, String done) {
+        if (discardOk()) {
+            sendStatus(target, done);
+        }
+    }
+
+    private void sendStatus(AuctionStatus target, String done) {
         onSelected(id -> g -> {
             g.changeStatus(id, target);
             return id;
-        }, done);
+        }, done, false);
     }
 
     @FXML
@@ -245,7 +460,7 @@ public class SellerItemsController {
             ItemSpec spec = spec();
             double increment = money(incrementField, "Bước giá");
             long hours = durationHours();
-            perform(g -> g.createAuction(type, spec, increment, hours), "Đã tạo phiên đấu giá");
+            perform(g -> g.createAuction(type, spec, increment, hours), "Đã tạo phiên đấu giá", true);
         } catch (IllegalArgumentException ex) {
             Notice.error(messageLabel, ex.getMessage());
         }
@@ -260,23 +475,28 @@ public class SellerItemsController {
             onSelected(id -> g -> {
                 g.updateAuction(id, type, spec, increment);
                 return id;
-            }, "Đã cập nhật phiên đấu giá");
+            }, "Đã cập nhật phiên đấu giá", true);
         } catch (IllegalArgumentException ex) {
             Notice.error(messageLabel, ex.getMessage());
         }
     }
 
+    private String unsavedNote() {
+        return dirty ? "\nCác thay đổi chưa lưu trong biểu mẫu cũng sẽ bị bỏ." : "";
+    }
+
     private boolean confirmed(String header, String content) {
-        return Dialogs.confirm(table.getScene().getWindow(), header, content);
+        return !busy && Dialogs.confirm(table.getScene().getWindow(), header, content);
     }
 
     @FXML
     private void handleDelete() {
-        if (confirmed("Bạn có chắc muốn xóa phiên đấu giá này?", "Thao tác này không thể hoàn tác.")) {
+        if (confirmed("Bạn có chắc muốn xóa phiên đấu giá này?",
+                "Thao tác này không thể hoàn tác." + unsavedNote())) {
             onSelected(id -> g -> {
                 g.deleteAuction(id);
                 return null;
-            }, "Đã xóa phiên đấu giá");
+            }, "Đã xóa phiên đấu giá", false);
         }
     }
 
@@ -292,13 +512,27 @@ public class SellerItemsController {
 
     @FXML
     private void handlePay() {
-        changeStatus(AuctionStatus.PAID, "Đã xác nhận thanh toán");
+        if (confirmed("Xác nhận người thắng đã thanh toán?",
+                "Thao tác này chỉ chuyển phiên sang trạng thái Đã thanh toán, không thực hiện giao dịch tiền thật.")) {
+            changeStatus(AuctionStatus.PAID, "Đã xác nhận thanh toán");
+        }
+    }
+
+    /** Dua form ve trang thai tao moi: bo chon dong, xoa cac o, bat lai o thoi luong. */
+    @FXML
+    private void handleClear() {
+        if (busy || !discardOk()) {
+            return;
+        }
+        resetForm();
+        messageLabel.setText("");
     }
 
     @FXML
     private void handleCancel() {
-        if (confirmed("Bạn có chắc muốn hủy phiên đấu giá này?", "Phiên đã hủy sẽ không thể mở lại.")) {
-            changeStatus(AuctionStatus.CANCELED, "Đã hủy phiên đấu giá");
+        if (confirmed("Bạn có chắc muốn hủy phiên đấu giá này?",
+                "Phiên đã hủy sẽ không thể mở lại." + unsavedNote())) {
+            sendStatus(AuctionStatus.CANCELED, "Đã hủy phiên đấu giá"); // da hoi o tren
         }
     }
 }

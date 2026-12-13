@@ -43,8 +43,10 @@ public class ClientHandler implements Runnable, ClientContext {
         return current;
     }
 
+    /** Chi nhung tai khoan con hoat dong moi nhan su kien; tai khoan bi khoa thi khong. */
     public boolean isLoggedIn() {
-        return user != null;
+        User current = user;
+        return current != null && current.isActive();
     }
 
     public void send(Serializable message) {
