@@ -7,6 +7,7 @@ import java.util.Map;
 /** San pham dau gia. */
 public abstract class Item implements Serializable {
     private static final long serialVersionUID = 1L;
+    private static final int MAX_DESCRIPTION = 1000;
     private final String itemId;
     private final String name;
     private final String description;
@@ -22,6 +23,9 @@ public abstract class Item implements Serializable {
         this.itemId = itemId;
         this.name = spec.name().trim();
         this.description = spec.description() == null ? "" : spec.description().trim();
+        if (description.length() > MAX_DESCRIPTION) {
+            throw new IllegalArgumentException("Mô tả tối đa " + MAX_DESCRIPTION + " ký tự");
+        }
         this.startingPrice = spec.startingPrice();
     }
 
@@ -31,6 +35,15 @@ public abstract class Item implements Serializable {
 
     public String getName() {
         return name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    /** Dong "Mo ta" cho phan chi tiet; rong thi bo qua de khong hien dong trong. */
+    protected String descriptionLine() {
+        return description.isEmpty() ? "" : "\nMô tả: " + description;
     }
 
     public double getStartingPrice() {

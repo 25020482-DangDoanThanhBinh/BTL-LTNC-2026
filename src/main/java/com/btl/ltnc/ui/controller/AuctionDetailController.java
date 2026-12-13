@@ -7,6 +7,7 @@ import com.btl.ltnc.ui.App;
 import com.btl.ltnc.ui.Async;
 import com.btl.ltnc.ui.Formatters;
 import com.btl.ltnc.ui.Hints;
+import com.btl.ltnc.ui.LogEntry;
 import com.btl.ltnc.ui.Notice;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -46,7 +47,7 @@ public class AuctionDetailController {
 
     @FXML
     public void initialize() {
-        App.store().log().addListener((ListChangeListener<String>) change -> refreshLog());
+        App.store().log().addListener((ListChangeListener<LogEntry>) change -> refreshLog());
         App.store().offline().addListener((obs, old, lost) -> updateButton());
         Timeline clock = new Timeline(new KeyFrame(javafx.util.Duration.seconds(1), event -> tick()));
         clock.setCycleCount(Animation.INDEFINITE);
@@ -56,10 +57,11 @@ public class AuctionDetailController {
         show(null);
     }
 
-    /** appendText tu cuon xuong dong moi nhat. */
+    /** Chi hien cap nhat cua phien dang xem. appendText tu cuon xuong dong moi nhat. */
     private void refreshLog() {
+        logArea.setPromptText(auction == null ? "Chọn một phiên để xem cập nhật." : "Chưa có cập nhật nào.");
         logArea.clear();
-        logArea.appendText(String.join("\n", App.store().log()));
+        logArea.appendText(LogEntry.render(App.store().log(), auction == null ? null : auction.id()));
     }
 
     void show(AuctionDto selected) {
@@ -70,6 +72,7 @@ public class AuctionDetailController {
         if (switched) {
             messageLabel.setText("");
             priceNoteLabel.setText("");
+            refreshLog();
         }
         if (selected == null) {
             titleLabel.setText("Chưa chọn phiên đấu giá");
@@ -105,6 +108,7 @@ public class AuctionDetailController {
         String reason = Hints.bidBlocked(auction == null ? null : auction.status(),
                 Session.getInstance().user().role(), sending, App.store().offline().get());
         bidButton.setDisable(reason != null);
+        amountField.setDisable(reason != null);
         hintLabel.setText(reason == null ? "" : reason);
     }
 
@@ -141,20 +145,23 @@ public class AuctionDetailController {
         Async.run(() -> {
             Session.getInstance().gateway().placeBid(id, amount);
             return "Đặt giá thành công";
-        }, this::succeeded, this::failed);
+        }, message -> succeeded(id, message), error -> failed(id, error));
     }
 
-    private void succeeded(String message) {
+    /** Neu khach da chuyen sang phien khac thi chi bao ket qua, khong dung vao o so tien cua phien do. */
+    private void succeeded(String id, String message) {
         sending = false;
-        amountField.setText(suggested);
-        priceNoteLabel.setText("");
+        if (auction != null && auction.id().equals(id)) {
+            amountField.setText(suggested);
+            priceNoteLabel.setText("");
+        }
         updateButton();
-        Notice.success(messageLabel, message);
+        Notice.success(messageLabel, message + " tại phiên " + id);
     }
 
-    private void failed(String error) {
+    private void failed(String id, String error) {
         sending = false;
         updateButton();
-        Notice.error(messageLabel, error);
+        Notice.error(messageLabel, "Phiên " + id + ": " + error);
     }
 }

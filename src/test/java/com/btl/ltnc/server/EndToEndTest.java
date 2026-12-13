@@ -134,6 +134,26 @@ public class EndToEndTest {
     }
 
     @Test
+    void testLockedAccountStopsReceivingEvents(@TempDir Path dir) throws Exception {
+        AuctionServer server = start(dir);
+        try (RemoteGateway locked = connect(server, "nguoimua1");
+                RemoteGateway other = connect(server, "nguoimua2");
+                RemoteGateway admin = connect(server, "admin")) {
+            admin.setUserActive("U02", false);
+            AtomicInteger lockedEvents = new AtomicInteger();
+            locked.onEvent(e -> lockedEvents.incrementAndGet());
+            CountDownLatch seen = new CountDownLatch(1);
+            other.onEvent(e -> seen.countDown());
+            other.placeBid("AUC-101", 31_000_000);
+            assertTrue(seen.await(5, TimeUnit.SECONDS));
+            Thread.sleep(300);
+            assertEquals(0, lockedEvents.get());
+        } finally {
+            server.stop();
+        }
+    }
+
+    @Test
     void testLogoutStopsEventsForOldAccount(@TempDir Path dir) throws Exception {
         AuctionServer server = start(dir);
         try (RemoteGateway other = connect(server, "nguoimua2")) {

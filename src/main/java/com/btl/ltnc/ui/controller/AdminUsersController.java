@@ -36,6 +36,7 @@ public class AdminUsersController {
     private Label reasonLabel;
     @FXML
     private Label messageLabel;
+    private boolean busy;
 
     @FXML
     public void initialize() {
@@ -54,10 +55,13 @@ public class AdminUsersController {
 
     private void updateButtons(UserDto user) {
         boolean admin = user != null && "ADMIN".equals(user.role());
-        banButton.setDisable(user == null || admin || !user.active());
-        unbanButton.setDisable(user == null || admin || user.active());
+        table.setDisable(busy);
+        banButton.setDisable(busy || user == null || admin || !user.active());
+        unbanButton.setDisable(busy || user == null || admin || user.active());
         String reason;
-        if (user == null) {
+        if (busy) {
+            reason = "Đang xử lý…";
+        } else if (user == null) {
             reason = "Chọn một tài khoản để khóa hoặc mở khóa.";
         } else if (admin) {
             reason = "Không thể khóa tài khoản quản trị.";
@@ -70,13 +74,16 @@ public class AdminUsersController {
 
     private void reload(String selectedId) {
         Async.run(() -> Session.getInstance().gateway().listUsers(), users -> {
+            busy = false;
             table.setItems(FXCollections.observableArrayList(users));
             table.setPlaceholder(new Label("Chưa có tài khoản nào."));
             users.stream().filter(u -> u.id().equals(selectedId)).findFirst()
                     .ifPresent(u -> table.getSelectionModel().select(u));
             updateButtons(table.getSelectionModel().getSelectedItem());
         }, error -> {
+            busy = false;
             table.setPlaceholder(new Label("Không tải được danh sách tài khoản."));
+            updateButtons(table.getSelectionModel().getSelectedItem());
             Notice.error(messageLabel, error);
         });
     }
@@ -87,13 +94,24 @@ public class AdminUsersController {
             Notice.error(messageLabel, "Vui lòng chọn tài khoản");
             return;
         }
+        if (busy) {
+            return;
+        }
+        busy = true;
+        updateButtons(selected);
+        Notice.info(messageLabel, "Đang xử lý…");
         Async.run(() -> {
             Session.getInstance().gateway().setUserActive(selected.id(), active);
             return active ? "Đã mở khóa tài khoản" : "Đã khóa tài khoản";
         }, message -> {
+            // giu khoa bang cho den khi tai lai xong, de khong nhay ve dong cu
             Notice.success(messageLabel, message);
             reload(selected.id());
-        }, error -> Notice.error(messageLabel, error));
+        }, error -> {
+            busy = false;
+            updateButtons(table.getSelectionModel().getSelectedItem());
+            Notice.error(messageLabel, error);
+        });
     }
 
     @FXML

@@ -13,9 +13,9 @@ import javafx.collections.ObservableList;
 /** Model phia client. Noi duy nhat chuyen su kien mang ve luong JavaFX. */
 public class AuctionStore {
     private final ObservableList<AuctionDto> auctions = FXCollections.observableArrayList();
-    private final ObservableList<String> log = FXCollections.observableArrayList();
+    private final ObservableList<LogEntry> log = FXCollections.observableArrayList();
 
-    private static final int LOG_LIMIT = 200;
+    private static final int LOG_LIMIT = 200; // moi phien
     private final BooleanProperty offline = new SimpleBooleanProperty();
     private final List<Event> buffered = new ArrayList<>();
     private boolean loading;
@@ -47,14 +47,11 @@ public class AuctionStore {
         Platform.runLater(() -> offline.set(true));
     }
 
-    private void addLog(String line) {
-        if (log.size() >= LOG_LIMIT) {
-            log.remove(0);
-        }
-        log.add(line);
+    private void addLog(String auctionId, String line) {
+        LogEntry.addLimited(log, new LogEntry(auctionId, line), LOG_LIMIT);
     }
 
-    public ObservableList<String> log() {
+    public ObservableList<LogEntry> log() {
         return log;
     }
 
@@ -74,7 +71,7 @@ public class AuctionStore {
             if (i >= 0 && bid.amount() > auctions.get(i).currentPrice()) {
                 auctions.set(i, auctions.get(i).withBid(bid.bidder(), bid.amount()));
             }
-            addLog(bid.bidder() + " đặt " + Formatters.money(bid.amount()) + " cho phiên " + bid.auctionId());
+            addLog(bid.auctionId(), bid.bidder() + " đặt " + Formatters.money(bid.amount()));
         } else if (event instanceof Event.AuctionChanged changed) {
             AuctionDto auction = changed.auction();
             int i = indexOf(auction.id());
@@ -83,13 +80,13 @@ public class AuctionStore {
             } else {
                 auctions.add(auction);
             }
-            addLog("Phiên " + auction.id() + ": " + Formatters.status(auction.status()));
+            addLog(auction.id(), "Trạng thái phiên: " + Formatters.status(auction.status()));
         } else if (event instanceof Event.AuctionDeleted deleted) {
             int i = indexOf(deleted.auctionId());
             if (i >= 0) {
                 auctions.remove(i);
             }
-            addLog("Đã xóa phiên " + deleted.auctionId());
+            addLog(deleted.auctionId(), "Phiên đã bị xóa");
         }
     }
 

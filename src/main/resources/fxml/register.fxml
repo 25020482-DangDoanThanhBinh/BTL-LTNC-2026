@@ -28,7 +28,7 @@
         <TextField fx:id="balanceField" promptText="vd: 50.000.000"/>
         <Label text="Chỉ dùng làm giới hạn đặt giá" wrapText="true" style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
     </VBox>
-    <Button text="Tạo tài khoản" defaultButton="true" onAction="#handleRegister"/>
-    <Button text="Quay lại" onAction="#handleBack"/>
+    <Button fx:id="createButton" text="Tạo tài khoản" defaultButton="true" onAction="#handleRegister"/>
+    <Button fx:id="backButton" text="Quay lại" onAction="#handleBack"/>
     <Label fx:id="messageLabel" wrapText="true"/>
 </VBox>

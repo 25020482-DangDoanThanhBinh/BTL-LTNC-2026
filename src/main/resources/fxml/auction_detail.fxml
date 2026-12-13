@@ -20,6 +20,6 @@
     <Button fx:id="bidButton" text="Đặt giá" onAction="#handleBid"/>
     <Label fx:id="hintLabel" wrapText="true" style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
     <Label fx:id="messageLabel" wrapText="true"/>
-    <Label text="Lịch sử cập nhật"/>
+    <Label text="Cập nhật trực tiếp của phiên này (từ lúc bạn đăng nhập)" wrapText="true"/>
     <TextArea fx:id="logArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
 </VBox>

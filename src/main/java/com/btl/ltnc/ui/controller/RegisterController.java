@@ -8,6 +8,7 @@ import com.btl.ltnc.ui.Notice;
 import java.io.IOException;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -32,7 +33,23 @@ public class RegisterController {
     private Label roleHint;
     @FXML
     private VBox balanceBox;
+    @FXML
+    private Button createButton;
+    @FXML
+    private Button backButton;
     private boolean busy;
+
+    /** Dang gui yeu cau thi khoa o nhap va ca nut Quay lai. */
+    private void setBusy(boolean value) {
+        busy = value;
+        usernameField.setDisable(value);
+        passwordField.setDisable(value);
+        emailField.setDisable(value);
+        roleBox.setDisable(value);
+        balanceField.setDisable(value);
+        createButton.setDisable(value);
+        backButton.setDisable(value);
+    }
 
     @FXML
     public void initialize() {
@@ -68,14 +85,14 @@ public class RegisterController {
         String password = passwordField.getText();
         String email = emailField.getText();
         String role = roleBox.getValue();
-        busy = true;
+        setBusy(true);
         Notice.info(messageLabel, "Đang xử lý…");
         Async.run(() -> Session.getInstance().connect().register(username, password, email, role, balance),
                 user -> {
-                    busy = false;
+                    setBusy(false);
                     Notice.success(messageLabel, "Đăng ký thành công, hãy quay lại để đăng nhập");
                 }, error -> {
-                    busy = false;
+                    setBusy(false);
                     Notice.error(messageLabel, error);
                 });
     }

@@ -9,6 +9,6 @@ public class VehicleCreator implements ItemCreator {
     @Override
     public Item create(String itemId, ItemSpec spec) {
         return new Vehicle(itemId, spec, ItemCreator.attr(spec, "manufacturer"),
-                ItemCreator.wholeAttr(spec, "mileage", "Số km đã đi"));
+                ItemCreator.wholeAttr(spec, "mileage", "Số km đã đi", 0, 2_000_000));
     }
 }

@@ -35,7 +35,7 @@ public final class Hints {
         return switch (status) {
             case OPEN -> "Chờ bắt đầu: được sửa, xóa, bắt đầu hoặc hủy. Chạy rồi mới kết thúc, thanh toán được.";
             case RUNNING -> "Đang diễn ra: chỉ được kết thúc hoặc hủy.";
-            case FINISHED -> hasLeader ? "Đã kết thúc: chỉ còn thanh toán."
+            case FINISHED -> hasLeader ? "Đã kết thúc: chỉ còn xác nhận thanh toán."
                     : "Đã kết thúc, không có người đặt giá nên không thanh toán được.";
             case PAID -> "Đã thanh toán: không còn thao tác nào.";
             default -> "Đã hủy: không còn thao tác nào.";

@@ -27,7 +27,7 @@ public class Vehicle extends Item {
 
     @Override
     public String getItemDetails() {
-        return "Loại sản phẩm: Phương tiện\nTên sản phẩm: " + getName()
+        return "Loại sản phẩm: Phương tiện\nTên sản phẩm: " + getName() + descriptionLine()
                 + "\nHãng sản xuất: " + manufacturer + "\nSố km đã đi: " + kilometres() + " km";
     }
 

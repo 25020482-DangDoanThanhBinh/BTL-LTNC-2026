@@ -15,8 +15,8 @@
     <Label text="Tên đăng nhập"/>
     <TextField fx:id="usernameField" promptText="vd: nguoimua1"/>
     <Label text="Mật khẩu"/>
-    <PasswordField fx:id="passwordField" promptText="vd: 1234"/>
-    <Button text="Đăng nhập" defaultButton="true" onAction="#handleLogin"/>
-    <Button text="Đăng ký tài khoản mới" onAction="#handleOpenRegister"/>
+    <PasswordField fx:id="passwordField" promptText="Nhập mật khẩu"/>
+    <Button fx:id="loginButton" text="Đăng nhập" defaultButton="true" onAction="#handleLogin"/>
+    <Button fx:id="registerButton" text="Đăng ký tài khoản mới" onAction="#handleOpenRegister"/>
     <Label fx:id="messageLabel" wrapText="true"/>
 </VBox>
