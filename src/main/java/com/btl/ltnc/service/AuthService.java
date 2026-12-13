@@ -5,9 +5,11 @@ import com.btl.ltnc.dao.UserDao;
 import com.btl.ltnc.domain.Bidder;
 import com.btl.ltnc.domain.Seller;
 import com.btl.ltnc.domain.User;
+import java.util.regex.Pattern;
 
 /** Dang nhap va dang ky. */
 public class AuthService {
+    private static final Pattern EMAIL = Pattern.compile("[^@\\s]+@[^@\\s.]+(\\.[^@\\s.]+)*\\.[^@\\s.]{2,}");
     private final UserDao dao;
     private int sequence = 100;
 
@@ -34,7 +36,7 @@ public class AuthService {
         if (password == null || password.length() < 4) {
             throw new AuthenticationException("Mật khẩu phải từ 4 ký tự trở lên");
         }
-        if (email == null || !email.contains("@")) {
+        if (email == null || !EMAIL.matcher(email.trim()).matches()) {
             throw new AuthenticationException("Email không hợp lệ");
         }
         if (dao.findByUsername(username.trim()) != null) {

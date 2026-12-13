@@ -21,6 +21,9 @@ public class UserService {
 
     public void setActive(User actor, String userId, boolean active) throws AuthenticationException {
         requireAdmin(actor);
+        if (!active && actor.getUserId().equals(userId)) {
+            throw new AuthenticationException("Không thể khóa chính tài khoản đang đăng nhập");
+        }
         User target = dao.findById(userId);
         if (target == null || target instanceof Admin) {
             throw new AuthenticationException("Không thể khóa hoặc mở khóa tài khoản này");

@@ -9,6 +9,6 @@ public class ArtCreator implements ItemCreator {
     @Override
     public Item create(String itemId, ItemSpec spec) {
         return new Art(itemId, spec, ItemCreator.attr(spec, "artist"),
-                Integer.parseInt(ItemCreator.attr(spec, "yearCreated")));
+                ItemCreator.wholeAttr(spec, "yearCreated", "Năm sáng tác"));
     }
 }
