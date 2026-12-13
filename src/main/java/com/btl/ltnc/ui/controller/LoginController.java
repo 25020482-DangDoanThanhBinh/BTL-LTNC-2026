@@ -4,6 +4,7 @@ import com.btl.ltnc.client.Session;
 import com.btl.ltnc.common.UserDto;
 import com.btl.ltnc.ui.App;
 import com.btl.ltnc.ui.Async;
+import com.btl.ltnc.ui.Notice;
 import java.io.IOException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -27,13 +28,13 @@ public class LoginController {
             return;
         }
         busy = true;
-        messageLabel.setText("Đang đăng nhập...");
+        Notice.info(messageLabel, "Đang đăng nhập…");
         String username = usernameField.getText();
         String password = passwordField.getText();
         Async.run(() -> Session.getInstance().connect().login(username, password), this::openMain,
                 error -> {
                     busy = false;
-                    messageLabel.setText(error);
+                    Notice.error(messageLabel, error);
                 });
     }
 
@@ -41,16 +42,17 @@ public class LoginController {
         Session.getInstance().setUser(user);
         App.newStore();
         Session.getInstance().gateway().onEvent(App.store()::receive);
+        Session.getInstance().gateway().onDisconnect(App.store()::disconnected);
         try {
             App.show("auction_list", 1100, 660);
         } catch (IOException ex) {
             busy = false;
-            messageLabel.setText(ex.getMessage());
+            Notice.error(messageLabel, "Không mở được màn hình chính. Vui lòng thử lại.");
         }
     }
 
     @FXML
     private void handleOpenRegister() throws IOException {
-        App.show("register", 480, 460);
+        App.show("register", 480, 640);
     }
 }

@@ -1,11 +1,13 @@
 package com.btl.ltnc.ui.controller;
 
+import com.btl.ltnc.client.AuctionClient;
 import com.btl.ltnc.client.Session;
 import com.btl.ltnc.common.AuctionDto;
 import com.btl.ltnc.common.UserDto;
 import com.btl.ltnc.ui.App;
 import com.btl.ltnc.ui.Async;
 import com.btl.ltnc.ui.Formatters;
+import com.btl.ltnc.ui.Notice;
 import java.io.IOException;
 import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
@@ -44,7 +46,8 @@ public class AuctionListController {
     public void initialize() {
         UserDto user = Session.getInstance().user();
         userLabel.setText(user.username() + " (" + Formatters.role(user.role()) + ")"
-                + ("BIDDER".equals(user.role()) ? " | Số dư: " + Formatters.money(user.balance()) : ""));
+                + ("BIDDER".equals(user.role()) ? " | Số dư: " + Formatters.money(user.balance())
+                        + " (chỉ dùng để giới hạn mức đặt giá)" : ""));
         show(itemsButton, !"BIDDER".equals(user.role()));
         show(usersButton, "ADMIN".equals(user.role()));
         AuctionTables.columns(idColumn, nameColumn, priceColumn, statusColumn);
@@ -59,6 +62,7 @@ public class AuctionListController {
             Platform.runLater(this::restoreSelection);
         });
         table.setItems(App.store().auctions());
+        App.store().offline().addListener((obs, old, lost) -> showOffline());
         App.store().beginLoad();
         table.setPlaceholder(new Label("Đang tải danh sách phiên..."));
         Async.run(() -> Session.getInstance().gateway().listAuctions(), loaded -> {
@@ -67,8 +71,12 @@ public class AuctionListController {
         }, error -> {
             App.store().finishLoad(null);
             table.setPlaceholder(new Label("Không tải được danh sách phiên."));
-            messageLabel.setText(error);
+            Notice.error(messageLabel, error);
         });
+    }
+
+    private void showOffline() {
+        Notice.error(messageLabel, AuctionClient.LOST);
     }
 
     private void restoreSelection() {
@@ -104,6 +112,6 @@ public class AuctionListController {
     @FXML
     private void handleLogout() throws IOException {
         Session.getInstance().logout();
-        App.show("login", 480, 420);
+        App.showLogin();
     }
 }

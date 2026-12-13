@@ -1,25 +1,27 @@
 package com.btl.ltnc.ui;
 
 import com.btl.ltnc.common.AuctionStatus;
+import com.btl.ltnc.common.Numbers;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAccessor;
 import java.util.Locale;
 import java.util.function.UnaryOperator;
-import java.util.regex.Pattern;
 import javafx.util.StringConverter;
 
 /** Dinh dang hien thi. Chi doi chu hien thi, gia tri luu va gui qua mang van la ma tieng Anh. */
 public final class Formatters {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm dd/MM");
     private static final Locale VIETNAM = Locale.forLanguageTag("vi-VN");
-    private static final Pattern PLAIN = Pattern.compile("\\d+");
-    private static final Pattern GROUPED = Pattern.compile("\\d{1,3}([.,]\\d{3})+");
-
     private Formatters() {
     }
 
     public static String money(double amount) {
-        return String.format(VIETNAM, "%,.0f VND", amount);
+        return amount(amount) + " VND";
+    }
+
+    /** So co dau cham phan nhom, dung de dien vao o nhap. */
+    public static String amount(double amount) {
+        return String.format(VIETNAM, "%,.0f", amount);
     }
 
     public static String time(TemporalAccessor time) {
@@ -28,14 +30,7 @@ public final class Formatters {
 
     /** Nhan 30000000, 30.000.000 hoac 30,000,000. Khong nhan so thap phan hay chu. */
     public static double number(String text) {
-        String value = text == null ? "" : text.trim();
-        if (PLAIN.matcher(value).matches()) {
-            return Double.parseDouble(value);
-        }
-        if (GROUPED.matcher(value).matches()) {
-            return Double.parseDouble(value.replaceAll("[.,]", ""));
-        }
-        throw new NumberFormatException("So khong hop le: " + value);
+        return Numbers.parseWhole(text);
     }
 
     /** Ten trang thai phien de hien thi. */
