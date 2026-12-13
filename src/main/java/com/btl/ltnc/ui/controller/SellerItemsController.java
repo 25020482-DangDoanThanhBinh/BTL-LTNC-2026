@@ -142,7 +142,7 @@ public class SellerItemsController {
         table.setItems(own);
         ChangeListener<String> touched = (obs, old, now) -> markDirty();
         for (TextInputControl field : new TextInputControl[] {nameField, descField, priceField, incrementField,
-                attr1Field, attr2Field}) {
+                attr1Field, attr2Field, hoursField}) {
             field.textProperty().addListener(touched);
         }
         typeBox.valueProperty().addListener((obs, old, now) -> markDirty());
