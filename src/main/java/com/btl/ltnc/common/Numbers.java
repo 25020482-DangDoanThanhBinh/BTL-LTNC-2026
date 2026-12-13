@@ -19,6 +19,6 @@ public final class Numbers {
         if (GROUPED.matcher(value).matches()) {
             return Double.parseDouble(value.replaceAll("[.,]", ""));
         }
-        throw new NumberFormatException("So khong hop le: " + value);
+        throw new NumberFormatException("Số không hợp lệ: " + value);
     }
 }
