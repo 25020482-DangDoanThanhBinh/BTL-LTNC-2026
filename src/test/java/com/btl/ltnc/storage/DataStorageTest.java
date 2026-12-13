@@ -7,6 +7,8 @@ import com.btl.ltnc.domain.Auction;
 import com.btl.ltnc.domain.Bidder;
 import com.btl.ltnc.domain.Seller;
 import com.btl.ltnc.service.AuctionService;
+import java.io.ObjectOutputStream;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -50,5 +52,40 @@ public class DataStorageTest {
         Path file = dir.resolve("a.dat");
         Files.createFile(file);
         assertNull(new DataStorage(file).load());
+    }
+    private static void writeObject(Path file, Object value) throws Exception {
+        try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(file))) {
+            out.writeObject(value);
+        }
+    }
+
+    @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void testClassOutsideAllowListIsRejected(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("a.dat");
+        // Snapshot hop le nhung chua mot lop la; neu khong co bo loc thi van doc duoc vi kieu bi xoa luc chay
+        writeObject(file, new Snapshot((List) List.of(URI.create("http://example.com")), List.of()));
+        assertNull(new DataStorage(file).load());
+        assertTrue(Files.exists(dir.resolve("a.dat.bak")));
+        assertFalse(Files.exists(file));
+    }
+
+    @Test
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    void testOversizedArrayIsRejected(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("a.dat");
+        writeObject(file, new Snapshot((List) List.of(new int[1_500_000]), List.of()));
+        assertNull(new DataStorage(file).load());
+        assertTrue(Files.exists(dir.resolve("a.dat.bak")));
+    }
+
+    @Test
+    void testEmptySnapshotStillLoads(@TempDir Path dir) throws Exception {
+        DataStorage storage = new DataStorage(dir.resolve("a.dat"));
+        storage.save(new Snapshot(List.of(), List.of()));
+        Snapshot loaded = storage.load();
+        assertNotNull(loaded);
+        assertTrue(loaded.auctions().isEmpty());
+        assertFalse(Files.exists(dir.resolve("a.dat.bak")));
     }
 }
