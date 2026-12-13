@@ -22,7 +22,7 @@ public interface AuctionGateway extends AutoCloseable {
 
     String createAuction(String type, ItemSpec spec, double increment, long hours) throws IOException;
 
-    void updateAuction(String auctionId, String type, ItemSpec spec, double increment) throws IOException;
+    void updateAuction(String auctionId, String type, ItemSpec spec, double increment, int expectedRevision) throws IOException;
 
     void deleteAuction(String auctionId) throws IOException;
 

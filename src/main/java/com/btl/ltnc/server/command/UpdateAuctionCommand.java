@@ -16,7 +16,8 @@ public class UpdateAuctionCommand implements Command<Request.UpdateAuction> {
     @Override
     public Serializable execute(Request.UpdateAuction request, ClientContext client) throws Exception {
         Permissions.requireManager(client.user(), service.require(request.auctionId()));
-        service.updateItem(request.auctionId(), request.type(), request.spec(), request.increment());
+        service.updateItem(request.auctionId(), request.type(), request.spec(), request.increment(),
+                request.expectedRevision());
         return null;
     }
 }

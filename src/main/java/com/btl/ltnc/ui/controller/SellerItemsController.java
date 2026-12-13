@@ -316,18 +316,19 @@ public class SellerItemsController {
     /** Chi dien form khi chon phien khac hoac san pham doi, de su kien dat gia khong ghi de chu dang go. */
     private void fill(AuctionDto a) {
         boolean same = filled != null && filled.id().equals(a.id());
-        if (same && filled.spec().equals(a.spec()) && filled.category().equals(a.category())
-                && filled.increment() == a.increment()) {
-            return;
+        boolean current = same && filled.revision() == a.revision();
+        switch (Hints.formAction(same, current, dirty, busy)) {
+            case LOAD -> load(a);
+            case CONFLICT -> {
+                // Noi khac vua sua phien nay trong luc ban dang go: khong ghi de, de nguoi dung tu quyet dinh.
+                conflict = true;
+                Notice.error(messageLabel, "Phiên này vừa được thay đổi từ nơi khác. "
+                        + "Chữ bạn đang nhập chưa bị mất; bấm 'Tải dữ liệu mới' nếu muốn lấy bản mới.");
+            }
+            default -> {
+                // giu nguyen form: chua co gi moi, hoac dang cho server tra loi
+            }
         }
-        if (same && dirty) {
-            // Co noi khac vua sua phien nay trong luc ban dang go: khong ghi de, de nguoi dung tu quyet dinh.
-            conflict = true;
-            Notice.error(messageLabel, "Phiên này vừa được thay đổi từ nơi khác. "
-                    + "Chữ bạn đang nhập chưa bị mất; bấm 'Tải dữ liệu mới' nếu muốn lấy bản mới.");
-            return;
-        }
-        load(a);
     }
 
     /** Dien form tu du lieu cua server; sau do form coi nhu chua sua gi. */
@@ -426,6 +427,10 @@ public class SellerItemsController {
         Async.run(() -> action.run(Session.getInstance().gateway()), succeeded, error -> {
             busy = false;
             dirty = wasDirty;
+            AuctionDto latest = find(selectedId);
+            if (latest != null) {
+                fill(latest); // su kien den trong luc cho: bay gio moi xet xung dot
+            }
             updateButtons();
             Notice.error(messageLabel, error);
         });
@@ -472,8 +477,9 @@ public class SellerItemsController {
             String type = typeBox.getValue();
             ItemSpec spec = spec();
             double increment = money(incrementField, "Bước giá");
+            int revision = filled == null ? -1 : filled.revision();
             onSelected(id -> g -> {
-                g.updateAuction(id, type, spec, increment);
+                g.updateAuction(id, type, spec, increment, revision);
                 return id;
             }, "Đã cập nhật phiên đấu giá", true);
         } catch (IllegalArgumentException ex) {

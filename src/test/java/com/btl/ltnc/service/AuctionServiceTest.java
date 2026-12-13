@@ -174,7 +174,7 @@ public class AuctionServiceTest {
     @Test
     void testUpdateAndDeleteOnlyWhileOpen() throws Exception {
         String id = auction.getAuctionId();
-        auctionService.updateItem(id, "ART", new ItemSpec("Tranh", "", 2000, Map.of("artist", "A", "yearCreated", "1990")), 100);
+        auctionService.updateItem(id, "ART", new ItemSpec("Tranh", "", 2000, Map.of("artist", "A", "yearCreated", "1990")), 100, 0);
         assertEquals("ART", auction.getItem().getCategory());
         assertEquals(2000, auction.getCurrentPrice());
         auctionService.startAuction(id);

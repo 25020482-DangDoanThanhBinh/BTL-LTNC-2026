@@ -47,6 +47,19 @@ public final class Hints {
         return typed == null || typed.isBlank() || typed.trim().equals(previousSuggestion);
     }
 
+    /** Viec can lam voi form khi server gui ban moi cua phien dang chon. */
+    public enum FormAction { KEEP, LOAD, CONFLICT }
+
+    public static FormAction formAction(boolean sameAuction, boolean sameRevision, boolean dirty, boolean sending) {
+        if (!sameAuction) {
+            return FormAction.LOAD;
+        }
+        if (sameRevision || sending) {
+            return FormAction.KEEP;
+        }
+        return dirty ? FormAction.CONFLICT : FormAction.LOAD;
+    }
+
     public static String countdown(Duration left) {
         if (left.isZero() || left.isNegative()) {
             return "Đã hết giờ, đang chốt phiên…";
