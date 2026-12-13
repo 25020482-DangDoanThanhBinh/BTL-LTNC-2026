@@ -13,12 +13,13 @@ import javafx.stage.Stage;
 public class App extends Application {
     private static Stage stage;
     private static AuctionStore store;
+    private static Runnable onLeave = () -> { };
 
     @Override
     public void start(Stage primary) throws IOException {
         stage = primary;
         stage.setOnCloseRequest(e -> Session.getInstance().logout());
-        show("login", 480, 420);
+        showLogin();
     }
 
     public static AuctionStore store() {
@@ -29,11 +30,22 @@ public class App extends Application {
         store = new AuctionStore();
     }
 
+    /** Viec don dep (vd dung dong ho) truoc khi roi man hinh hien tai. */
+    public static void onLeave(Runnable action) {
+        onLeave = action;
+    }
+
+    public static void showLogin() throws IOException {
+        show("login", 480, 500);
+    }
+
     private static Parent load(String name) throws IOException {
         return new FXMLLoader(App.class.getResource("/fxml/" + name + ".fxml")).load();
     }
 
     public static void show(String name, int width, int height) throws IOException {
+        onLeave.run();
+        onLeave = () -> { };
         stage.setScene(new Scene(load(name), width, height));
         stage.setTitle("Hệ thống đấu giá trực tuyến");
         stage.centerOnScreen();

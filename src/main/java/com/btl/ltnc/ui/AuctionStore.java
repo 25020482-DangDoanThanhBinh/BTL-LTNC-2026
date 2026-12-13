@@ -5,6 +5,8 @@ import com.btl.ltnc.common.Event;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.application.Platform;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
@@ -13,6 +15,8 @@ public class AuctionStore {
     private final ObservableList<AuctionDto> auctions = FXCollections.observableArrayList();
     private final ObservableList<String> log = FXCollections.observableArrayList();
 
+    private static final int LOG_LIMIT = 200;
+    private final BooleanProperty offline = new SimpleBooleanProperty();
     private final List<Event> buffered = new ArrayList<>();
     private boolean loading;
 
@@ -32,6 +36,22 @@ public class AuctionStore {
 
     public ObservableList<AuctionDto> auctions() {
         return auctions;
+    }
+
+    public BooleanProperty offline() {
+        return offline;
+    }
+
+    /** Goi tu luong mang khi mat ket noi. */
+    public void disconnected() {
+        Platform.runLater(() -> offline.set(true));
+    }
+
+    private void addLog(String line) {
+        if (log.size() >= LOG_LIMIT) {
+            log.remove(0);
+        }
+        log.add(line);
     }
 
     public ObservableList<String> log() {
@@ -54,7 +74,7 @@ public class AuctionStore {
             if (i >= 0 && bid.amount() > auctions.get(i).currentPrice()) {
                 auctions.set(i, auctions.get(i).withBid(bid.bidder(), bid.amount()));
             }
-            log.add(bid.bidder() + " đặt " + Formatters.money(bid.amount()) + " cho phiên " + bid.auctionId());
+            addLog(bid.bidder() + " đặt " + Formatters.money(bid.amount()) + " cho phiên " + bid.auctionId());
         } else if (event instanceof Event.AuctionChanged changed) {
             AuctionDto auction = changed.auction();
             int i = indexOf(auction.id());
@@ -63,13 +83,13 @@ public class AuctionStore {
             } else {
                 auctions.add(auction);
             }
-            log.add("Phiên " + auction.id() + ": " + Formatters.status(auction.status()));
+            addLog("Phiên " + auction.id() + ": " + Formatters.status(auction.status()));
         } else if (event instanceof Event.AuctionDeleted deleted) {
             int i = indexOf(deleted.auctionId());
             if (i >= 0) {
                 auctions.remove(i);
             }
-            log.add("Đã xóa phiên " + deleted.auctionId());
+            addLog("Đã xóa phiên " + deleted.auctionId());
         }
     }
 

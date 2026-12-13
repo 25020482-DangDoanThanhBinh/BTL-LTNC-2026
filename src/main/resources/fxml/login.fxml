@@ -4,18 +4,19 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.control.PasswordField?>
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-    fx:controller="com.btl.ltnc.ui.controller.LoginController" spacing="10">
+    fx:controller="com.btl.ltnc.ui.controller.LoginController" spacing="6">
     <padding>
         <Insets top="18" right="18" bottom="18" left="18"/>
     </padding>
-    <Label text="Hệ thống đấu giá trực tuyến"/>
-    <TextField fx:id="usernameField" promptText="Tên đăng nhập"/>
-    <PasswordField fx:id="passwordField" promptText="Mật khẩu"/>
-    <Button text="Đăng nhập" onAction="#handleLogin"/>
+    <Label text="Hệ thống đấu giá trực tuyến" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+    <Label text="Tên đăng nhập"/>
+    <TextField fx:id="usernameField" promptText="vd: nguoimua1"/>
+    <Label text="Mật khẩu"/>
+    <PasswordField fx:id="passwordField" promptText="vd: 1234"/>
+    <Button text="Đăng nhập" defaultButton="true" onAction="#handleLogin"/>
     <Button text="Đăng ký tài khoản mới" onAction="#handleOpenRegister"/>
     <Label fx:id="messageLabel" wrapText="true"/>
 </VBox>
