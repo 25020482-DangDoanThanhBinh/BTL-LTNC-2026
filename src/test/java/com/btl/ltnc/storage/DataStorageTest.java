@@ -44,4 +44,11 @@ public class DataStorageTest {
         assertNull(new DataStorage(file).load());
         assertTrue(Files.exists(dir.resolve("a.dat.bak")));
     }
+
+    @Test
+    void testEmptyFileCountsAsNoData(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("a.dat");
+        Files.createFile(file);
+        assertNull(new DataStorage(file).load());
+    }
 }

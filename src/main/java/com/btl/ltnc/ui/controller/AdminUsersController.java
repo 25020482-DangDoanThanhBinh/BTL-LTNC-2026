@@ -6,7 +6,6 @@ import com.btl.ltnc.ui.Async;
 import com.btl.ltnc.ui.Dialogs;
 import com.btl.ltnc.ui.Formatters;
 import com.btl.ltnc.ui.Notice;
-import java.io.IOException;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
