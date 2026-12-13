@@ -22,14 +22,17 @@ public class Vehicle extends Item {
 
     @Override
     public Map<String, String> attributes() {
-        return Map.of("manufacturer", String.valueOf(manufacturer), "mileage", String.valueOf(mileage));
+        return Map.of("manufacturer", String.valueOf(manufacturer), "mileage", kilometres());
     }
 
     @Override
     public String getItemDetails() {
-        String km = mileage == Math.rint(mileage) ? String.valueOf((long) mileage) : String.valueOf(mileage);
         return "Loại sản phẩm: Phương tiện\nTên sản phẩm: " + getName()
-                + "\nHãng sản xuất: " + manufacturer + "\nSố km đã đi: " + km + " km";
+                + "\nHãng sản xuất: " + manufacturer + "\nSố km đã đi: " + kilometres() + " km";
+    }
+
+    private String kilometres() {
+        return mileage == Math.rint(mileage) ? String.valueOf((long) mileage) : String.valueOf(mileage);
     }
 
     @Override

@@ -34,8 +34,11 @@ public class ClientHandler implements Runnable, ClientContext {
     @Override
     public User user() throws AuthenticationException {
         User current = user;
-        if (current == null || !current.isActive()) {
-            throw new AuthenticationException("Chưa đăng nhập hoặc tài khoản bị khóa");
+        if (current == null) {
+            throw new AuthenticationException("Bạn chưa đăng nhập");
+        }
+        if (!current.isActive()) {
+            throw new AuthenticationException("Tài khoản của bạn đã bị khóa");
         }
         return current;
     }

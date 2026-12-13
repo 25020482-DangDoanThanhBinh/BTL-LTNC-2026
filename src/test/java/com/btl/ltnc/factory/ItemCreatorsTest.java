@@ -13,7 +13,7 @@ public class ItemCreatorsTest {
     void testCreateValidItemsAndPolymorphicBehavior() {
         Item e = ItemCreators.create("ELECTRONICS", "I1", new ItemSpec("Laptop", "Dep", 10000000, Map.of("brand", "Dell", "warrantyMonths", "12")));
         Item a = ItemCreators.create("ART", "I2", new ItemSpec("Tranh", "Co", 5000000, Map.of("artist", "Hoa Si", "yearCreated", "1980")));
-        Item v = ItemCreators.create("VEHICLE", "I3", new ItemSpec("Xe May", "Moi", 40000000, Map.of("manufacturer", "Honda", "mileage", "1200.5")));
+        Item v = ItemCreators.create("VEHICLE", "I3", new ItemSpec("Xe May", "Moi", 40000000, Map.of("manufacturer", "Honda", "mileage", "1.200")));
         assertInstanceOf(Electronics.class, e);
         assertInstanceOf(Art.class, a);
         assertInstanceOf(Vehicle.class, v);

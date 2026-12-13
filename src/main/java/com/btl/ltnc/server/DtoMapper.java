@@ -25,6 +25,6 @@ public final class DtoMapper {
 
     public static UserDto toDto(User user) {
         return new UserDto(user.getUserId(), user.getUsername(), user.getRole(), user.isActive(),
-                user.getBalance());
+                user.getBalance(), user.getEmail());
     }
 }

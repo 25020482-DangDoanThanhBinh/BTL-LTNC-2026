@@ -32,7 +32,7 @@ public class DataStorage {
         }
         try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(file))) {
             return (Snapshot) in.readObject();
-        } catch (IOException | ClassNotFoundException | ClassCastException ex) {
+        } catch (IOException | ClassNotFoundException | RuntimeException ex) {
             Path backup = file.resolveSibling(file.getFileName() + ".bak");
             Files.move(file, backup, StandardCopyOption.REPLACE_EXISTING);
             System.err.println("[Storage] File cũ không đọc được, đã chuyển thành " + backup);
