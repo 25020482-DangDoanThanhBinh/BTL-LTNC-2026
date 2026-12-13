@@ -1,6 +1,7 @@
 package com.btl.ltnc.server;
 
 import com.btl.ltnc.common.Request;
+import com.btl.ltnc.common.WireGuard;
 import com.btl.ltnc.common.exception.AuthenticationException;
 import com.btl.ltnc.domain.User;
 import java.io.IOException;
@@ -61,16 +62,19 @@ public class ClientHandler implements Runnable, ClientContext {
         try {
             ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
             out.flush();
-            ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+            WireGuard guard = WireGuard.forRequests(socket.getInputStream());
+            ObjectInputStream in = guard.open();
             writer = new Thread(() -> writeLoop(out));
             writer.setDaemon(true);
             writer.start();
             while (!socket.isClosed()) {
-                if (in.readObject() instanceof Request.Call call) {
+                Object message = in.readObject();
+                guard.nextMessage();
+                if (message instanceof Request.Call call) {
                     send(router.route(call, this));
                 }
             }
-        } catch (IOException | ClassNotFoundException ex) {
+        } catch (IOException | ClassNotFoundException | RuntimeException ex) {
             System.out.println("[Server] Một client đã ngắt kết nối");
         } finally {
             if (writer != null) {
