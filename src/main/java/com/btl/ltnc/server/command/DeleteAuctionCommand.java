@@ -16,7 +16,7 @@ public class DeleteAuctionCommand implements Command<Request.DeleteAuction> {
     @Override
     public Serializable execute(Request.DeleteAuction request, ClientContext client) throws Exception {
         Permissions.requireManager(client.user(), service.require(request.auctionId()));
-        service.deleteItem(request.auctionId());
+        service.deleteItem(request.auctionId(), request.expectedRevision());
         return null;
     }
 }

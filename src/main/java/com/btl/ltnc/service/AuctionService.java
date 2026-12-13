@@ -110,10 +110,7 @@ public class AuctionService {
         try {
             Auction auction = require(auctionId);
             auction.requireOpen();
-            if (auction.getRevision() != expectedRevision) {
-                throw new StaleDataException("Phiên đấu giá đã được người khác cập nhật. "
-                        + "Vui lòng tải dữ liệu mới trước khi tiếp tục.");
-            }
+            requireRevision(auction, expectedRevision);
             auction.update(ItemCreators.create(type, auction.getItem().getItemId(), spec), increment);
             observers.forEach(o -> o.onAuctionChanged(auction));
         } finally {
@@ -121,11 +118,22 @@ public class AuctionService {
         }
     }
 
-    public void deleteItem(String auctionId) throws AuctionClosedException {
+    private static void requireRevision(Auction auction, int expectedRevision) throws StaleDataException {
+        if (auction.getRevision() != expectedRevision) {
+            throw new StaleDataException("Phiên đấu giá đã được người khác cập nhật. "
+                    + "Vui lòng tải dữ liệu mới trước khi tiếp tục.");
+        }
+    }
+
+    /** Chi xoa neu client dang nhin dung phien ban hien tai (kiem tra trong cung khoa, truoc khi xoa). */
+    public void deleteItem(String auctionId, int expectedRevision)
+            throws AuctionClosedException, StaleDataException {
         ReentrantLock lock = lockFor(auctionId);
         lock.lock();
         try {
-            require(auctionId).requireOpen();
+            Auction auction = require(auctionId);
+            auction.requireOpen();
+            requireRevision(auction, expectedRevision);
             dao.delete(auctionId);
             observers.forEach(o -> o.onAuctionDeleted(auctionId));
         } finally {

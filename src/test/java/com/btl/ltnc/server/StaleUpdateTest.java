@@ -2,11 +2,24 @@ package com.btl.ltnc.server;
 
 import com.btl.ltnc.client.RemoteGateway;
 import com.btl.ltnc.common.ItemSpec;
+import com.btl.ltnc.common.exception.AuctionClosedException;
 import com.btl.ltnc.common.exception.RequestFailedException;
+import com.btl.ltnc.common.exception.StaleDataException;
+import com.btl.ltnc.dao.InMemoryAuctionDao;
+import com.btl.ltnc.domain.Auction;
+import com.btl.ltnc.domain.Seller;
+import com.btl.ltnc.service.AuctionService;
 import com.btl.ltnc.storage.DataStorage;
 import com.btl.ltnc.ui.Hints;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,6 +47,87 @@ public class StaleUpdateTest {
             second.updateAuction("AUC-102", "ART", art("Ten moi", "moi"), 100, revision + 1);
         } finally {
             server.stop();
+        }
+    }
+
+    @Test
+    void testDeleteWithOldRevisionIsRejectedAndKeepsNewContent(@TempDir Path dir) throws Exception {
+        AuctionServer server = new AuctionServer(0, new DataStorage(dir.resolve("data.dat")));
+        server.startAsync();
+        try (RemoteGateway editor = new RemoteGateway("localhost", server.getLocalPort());
+                RemoteGateway deleter = new RemoteGateway("localhost", server.getLocalPort())) {
+            editor.login("nguoiban", "1234");
+            deleter.login("admin", "1234");
+            int seen = deleter.listAuctions().get(1).revision();
+            editor.updateAuction("AUC-102", "ART", art("Ten moi", "moi"), 100, seen);
+            RequestFailedException error = assertThrows(RequestFailedException.class,
+                    () -> deleter.deleteAuction("AUC-102", seen));
+            assertTrue(error.getMessage().startsWith("Phiên đấu giá đã được người khác cập nhật"));
+            assertEquals(2, deleter.listAuctions().size());
+            assertEquals("Ten moi", deleter.listAuctions().get(1).spec().name());
+            deleter.deleteAuction("AUC-102", seen + 1);
+            assertEquals(1, deleter.listAuctions().size());
+        } finally {
+            server.stop();
+        }
+    }
+
+    private static AuctionService serviceWithOneAuction(Auction[] holder) throws Exception {
+        AuctionService service = new AuctionService(new InMemoryAuctionDao());
+        holder[0] = service.createAuction(new Seller("S1", "ban", "1234", "s@b.com"), "ART",
+                art("Tranh", "cu"), 100, LocalDateTime.now().plusHours(2));
+        return service;
+    }
+
+    @Test
+    void testServiceDeleteChecksRevision() throws Exception {
+        Auction[] holder = new Auction[1];
+        AuctionService service = serviceWithOneAuction(holder);
+        String id = holder[0].getAuctionId();
+        service.updateItem(id, "ART", art("Tranh", "moi"), 100, 0);
+        assertThrows(StaleDataException.class, () -> service.deleteItem(id, 0));
+        assertNotNull(service.require(id));
+        service.deleteItem(id, 1);
+        assertThrows(AuctionClosedException.class, () -> service.require(id));
+    }
+
+    @Test
+    void testDeleteRacingWithUpdateNeverLosesTheUpdate() throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            for (int round = 0; round < 100; round++) {
+                Auction[] holder = new Auction[1];
+                AuctionService service = serviceWithOneAuction(holder);
+                String id = holder[0].getAuctionId();
+                CountDownLatch go = new CountDownLatch(1);
+                AtomicInteger succeeded = new AtomicInteger();
+                Runnable update = () -> run(go, () -> service.updateItem(id, "ART", art("Tranh", "moi"), 100, 0),
+                        succeeded);
+                Runnable delete = () -> run(go, () -> service.deleteItem(id, 0), succeeded);
+                Future<?> first = pool.submit(update);
+                Future<?> second = pool.submit(delete);
+                go.countDown();
+                first.get(5, TimeUnit.SECONDS);
+                second.get(5, TimeUnit.SECONDS);
+                // Cung bien the cu (revision 0): chi mot trong hai duoc thanh cong, khong bao gio ca hai
+                assertEquals(1, succeeded.get(), "vong " + round);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private interface Step {
+        void run() throws Exception;
+    }
+
+    private static void run(CountDownLatch go, Step step, AtomicInteger succeeded) {
+        try {
+            go.await();
+            step.run();
+            succeeded.incrementAndGet();
+        } catch (Exception expected) {
+            // bi tu choi vi phien da doi hoac da bi xoa
         }
     }
 

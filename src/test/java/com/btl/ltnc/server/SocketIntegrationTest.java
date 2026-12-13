@@ -51,7 +51,7 @@ public class SocketIntegrationTest {
             assertEquals(3, seller.listAuctions().size());
             seller.updateAuction("AUC-103", "ART",
                     new ItemSpec("Tranh moi", "", 6000, Map.of("artist", "A", "yearCreated", "2000")), 100, 0);
-            seller.deleteAuction("AUC-103");
+            seller.deleteAuction("AUC-103", 1);
             seller.changeStatus("AUC-101", AuctionStatus.FINISHED);
             seller.changeStatus("AUC-101", AuctionStatus.PAID);
 

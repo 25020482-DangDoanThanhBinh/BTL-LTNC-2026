@@ -178,6 +178,6 @@ public class AuctionServiceTest {
         assertEquals("ART", auction.getItem().getCategory());
         assertEquals(2000, auction.getCurrentPrice());
         auctionService.startAuction(id);
-        assertThrows(AuctionClosedException.class, () -> auctionService.deleteItem(id));
+        assertThrows(AuctionClosedException.class, () -> auctionService.deleteItem(id, auction.getRevision()));
     }
 }
