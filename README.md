@@ -117,8 +117,9 @@ Phiên tạo từ giao diện tính thời lượng theo giờ; việc tự đó
 - File sao lưu `.bak` hoặc bản dữ liệu cũ tạo trước đây vẫn có thể chứa mật khẩu chữ thường; nên xóa.
 - Server chỉ nhận các lớp của giao thức và giới hạn kích thước mỗi gói tin (`common/WireGuard`), nhưng chưa giới
   hạn số kết nối đồng thời.
-- Xung đột khi sửa hoặc xóa phiên được phát hiện bằng `revision`, server kiểm tra trong khóa của phiên. Thao tác
-  bắt đầu và hủy phiên chưa kiểm `revision` vì chúng không làm mất nội dung phiên (đã cân nhắc, chủ động không làm).
+- Xung đột khi sửa hoặc xóa phiên được phát hiện bằng `revision`; chuyển trạng thái (bắt đầu, kết thúc, thanh toán,
+  hủy) kèm `expectedStatus`, tức trạng thái người dùng đang nhìn thấy. Server kiểm tra trong khóa của phiên và từ
+  chối nếu đã lệch. Tác vụ nội bộ của server (tự đóng phiên hết giờ) không cần kiểm.
 - File dữ liệu được đọc qua bộ lọc deserialization (`storage/DataStorage`): chỉ nhận lớp của dự án và lớp cơ bản của
   JDK, có giới hạn độ sâu, số tham chiếu, kích thước mảng. File không qua được bộ lọc bị đổi tên thành `.bak`.
 - Nếu máy chủ không phản hồi trong 5 giây với một lệnh ghi (tạo, sửa, xóa, đặt giá...), client đóng kết nối để người

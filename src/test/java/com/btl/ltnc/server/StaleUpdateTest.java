@@ -1,6 +1,7 @@
 package com.btl.ltnc.server;
 
 import com.btl.ltnc.client.RemoteGateway;
+import com.btl.ltnc.common.AuctionStatus;
 import com.btl.ltnc.common.ItemSpec;
 import com.btl.ltnc.common.exception.AuctionClosedException;
 import com.btl.ltnc.common.exception.RequestFailedException;
@@ -128,6 +129,51 @@ public class StaleUpdateTest {
             succeeded.incrementAndGet();
         } catch (Exception expected) {
             // bi tu choi vi phien da doi hoac da bi xoa
+        }
+    }
+
+    @Test
+    void testCancelWithOldStatusIsRejected(@TempDir Path dir) throws Exception {
+        AuctionServer server = new AuctionServer(0, new DataStorage(dir.resolve("data.dat")));
+        server.startAsync();
+        try (RemoteGateway starter = new RemoteGateway("localhost", server.getLocalPort());
+                RemoteGateway canceller = new RemoteGateway("localhost", server.getLocalPort())) {
+            starter.login("nguoiban", "1234");
+            canceller.login("admin", "1234");
+            starter.changeStatus("AUC-102", AuctionStatus.OPEN, AuctionStatus.RUNNING);
+            // canceller van nhin thay OPEN nen gui huy theo trang thai cu
+            RequestFailedException error = assertThrows(RequestFailedException.class,
+                    () -> canceller.changeStatus("AUC-102", AuctionStatus.OPEN, AuctionStatus.CANCELED));
+            assertTrue(error.getMessage().startsWith("Trạng thái phiên đã được người khác thay đổi"));
+            assertEquals(AuctionStatus.RUNNING, canceller.listAuctions().get(1).status());
+            canceller.changeStatus("AUC-102", AuctionStatus.RUNNING, AuctionStatus.CANCELED);
+            assertEquals(AuctionStatus.CANCELED, canceller.listAuctions().get(1).status());
+        } finally {
+            server.stop();
+        }
+    }
+
+    @Test
+    void testStartRacingWithCancelAllowsOnlyOne() throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            for (int round = 0; round < 100; round++) {
+                Auction[] holder = new Auction[1];
+                AuctionService service = serviceWithOneAuction(holder);
+                String id = holder[0].getAuctionId();
+                CountDownLatch go = new CountDownLatch(1);
+                AtomicInteger succeeded = new AtomicInteger();
+                Future<?> start = pool.submit(() -> run(go, () -> service.changeStatus(id, AuctionStatus.OPEN,
+                        AuctionStatus.RUNNING), succeeded));
+                Future<?> cancel = pool.submit(() -> run(go, () -> service.changeStatus(id, AuctionStatus.OPEN,
+                        AuctionStatus.CANCELED), succeeded));
+                go.countDown();
+                start.get(5, TimeUnit.SECONDS);
+                cancel.get(5, TimeUnit.SECONDS);
+                assertEquals(1, succeeded.get(), "vong " + round);
+            }
+        } finally {
+            pool.shutdownNow();
         }
     }
 

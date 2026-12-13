@@ -38,8 +38,8 @@ public sealed interface Request extends Serializable {
     record DeleteAuction(String auctionId, int expectedRevision) implements Request {
     }
 
-    /** Chuyen trang thai phien. */
-    record ChangeStatus(String auctionId, AuctionStatus target) implements Request {
+    /** Chuyen trang thai phien; chi thuc hien neu phien dang o expectedStatus (trang thai client dang thay). */
+    record ChangeStatus(String auctionId, AuctionStatus expectedStatus, AuctionStatus target) implements Request {
     }
 
     /** Admin lay danh sach nguoi dung. */
