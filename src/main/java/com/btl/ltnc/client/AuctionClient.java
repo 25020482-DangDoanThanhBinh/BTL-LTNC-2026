@@ -3,6 +3,7 @@ package com.btl.ltnc.client;
 import com.btl.ltnc.common.Event;
 import com.btl.ltnc.common.Request;
 import com.btl.ltnc.common.Response;
+import com.btl.ltnc.common.WireGuard;
 import com.btl.ltnc.common.exception.RequestFailedException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -38,18 +39,20 @@ public class AuctionClient implements AutoCloseable {
 
     public AuctionClient(String host, int port) throws IOException {
         ObjectInputStream in;
+        WireGuard guard;
         try {
             socket.connect(new InetSocketAddress(host, port), 1500);
             socket.setSoTimeout(5000);
             out = new ObjectOutputStream(socket.getOutputStream());
             out.flush();
-            in = new ObjectInputStream(socket.getInputStream());
+            guard = WireGuard.forReplies(socket.getInputStream());
+            in = guard.open();
             socket.setSoTimeout(0);
         } catch (IOException ex) {
             shutdown();
             throw new IOException(CANNOT_CONNECT, ex);
         }
-        Thread reader = new Thread(() -> readLoop(in));
+        Thread reader = new Thread(() -> readLoop(in, guard));
         reader.setDaemon(true);
         reader.start();
     }
@@ -70,10 +73,11 @@ public class AuctionClient implements AutoCloseable {
         return !socket.isClosed();
     }
 
-    private void readLoop(ObjectInputStream in) {
+    private void readLoop(ObjectInputStream in, WireGuard guard) {
         try {
             while (true) {
                 Object message = in.readObject();
+                guard.nextMessage();
                 if (message instanceof Response response) {
                     CompletableFuture<Response> future = pending.remove(response.requestId());
                     if (future != null) {
@@ -83,7 +87,7 @@ public class AuctionClient implements AutoCloseable {
                     listener.accept(event);
                 }
             }
-        } catch (IOException | ClassNotFoundException ex) {
+        } catch (IOException | ClassNotFoundException | RuntimeException ex) {
             if (!closedByUser) {
                 lost = true;
                 shutdown();
