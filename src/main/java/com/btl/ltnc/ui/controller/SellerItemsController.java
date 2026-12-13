@@ -281,7 +281,7 @@ public class SellerItemsController {
         clearButton.setDisable(busy);
         refreshButton.setDisable(busy || !conflict);
         editButton.setDisable(busy || conflict || s != AuctionStatus.OPEN);
-        deleteButton.setDisable(busy || s != AuctionStatus.OPEN);
+        deleteButton.setDisable(busy || conflict || s != AuctionStatus.OPEN);
         startButton.setDisable(busy || s != AuctionStatus.OPEN);
         finishButton.setDisable(busy || s != AuctionStatus.RUNNING);
         payButton.setDisable(busy || s != AuctionStatus.FINISHED || a.leader() == null);
@@ -487,6 +487,15 @@ public class SellerItemsController {
         }
     }
 
+    /** Phien ban ma nguoi dung dang thay trong form; khong co thi lay ban moi nhat cua dong dang chon. */
+    private int seenRevision() {
+        AuctionDto selected = table.getSelectionModel().getSelectedItem();
+        if (filled != null && selected != null && filled.id().equals(selected.id())) {
+            return filled.revision();
+        }
+        return selected == null ? -1 : selected.revision();
+    }
+
     private String unsavedNote() {
         return dirty ? "\nCác thay đổi chưa lưu trong biểu mẫu cũng sẽ bị bỏ." : "";
     }
@@ -499,8 +508,9 @@ public class SellerItemsController {
     private void handleDelete() {
         if (confirmed("Bạn có chắc muốn xóa phiên đấu giá này?",
                 "Thao tác này không thể hoàn tác." + unsavedNote())) {
+            int revision = seenRevision();
             onSelected(id -> g -> {
-                g.deleteAuction(id);
+                g.deleteAuction(id, revision);
                 return null;
             }, "Đã xóa phiên đấu giá", false);
         }

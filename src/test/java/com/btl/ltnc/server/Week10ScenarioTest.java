@@ -148,7 +148,7 @@ public class Week10ScenarioTest {
             assertThrows(RequestFailedException.class, () -> buyer.createAuction("ART", PAINTING, 100, 1));
             assertThrows(RequestFailedException.class,
                     () -> stranger.updateAuction("AUC-102", "ART", PAINTING, 100, 0));
-            assertThrows(RequestFailedException.class, () -> stranger.deleteAuction("AUC-102"));
+            assertThrows(RequestFailedException.class, () -> stranger.deleteAuction("AUC-102", 0));
             assertThrows(RequestFailedException.class, () -> owner.setUserActive("U02", false));
             assertThrows(RequestFailedException.class, () -> owner.placeBid("AUC-101", 31_000_000));
             owner.updateAuction("AUC-102", "ART", PAINTING, 100, 0);

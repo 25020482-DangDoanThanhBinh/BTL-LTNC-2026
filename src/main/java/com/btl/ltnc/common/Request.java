@@ -34,8 +34,8 @@ public sealed interface Request extends Serializable {
             implements Request {
     }
 
-    /** Xoa phien con OPEN. */
-    record DeleteAuction(String auctionId) implements Request {
+    /** Xoa phien con OPEN; chi xoa neu phien chua bi ai sua ke tu ban expectedRevision. */
+    record DeleteAuction(String auctionId, int expectedRevision) implements Request {
     }
 
     /** Chuyen trang thai phien. */

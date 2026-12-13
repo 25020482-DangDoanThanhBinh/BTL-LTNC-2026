@@ -53,8 +53,8 @@ public class RemoteGateway implements AuctionGateway {
     }
 
     @Override
-    public void deleteAuction(String auctionId) throws IOException {
-        client.send(new Request.DeleteAuction(auctionId));
+    public void deleteAuction(String auctionId, int expectedRevision) throws IOException {
+        client.send(new Request.DeleteAuction(auctionId, expectedRevision));
     }
 
     @Override
