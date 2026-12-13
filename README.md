@@ -112,12 +112,16 @@ Phiên tạo từ giao diện tính thời lượng theo giờ; việc tự đó
 ## Giới hạn đã biết
 
 - Số dư chỉ là giới hạn cho từng lần đặt giá, không trừ tiền; PAID là xác nhận thủ công.
-- Mật khẩu lưu và truyền dạng chữ thường; socket không mã hóa, chỉ dùng cho demo.
+- Mật khẩu được lưu dạng băm PBKDF2 có salt, nhưng vẫn **truyền chữ thường** khi đăng nhập/đăng ký vì socket
+  chưa dùng TLS. Chỉ chạy trong máy hoặc mạng tin cậy, không mở server ra Internet.
+- File sao lưu `.bak` hoặc bản dữ liệu cũ tạo trước đây vẫn có thể chứa mật khẩu chữ thường; nên xóa.
+- Server chỉ nhận các lớp của giao thức và giới hạn kích thước mỗi gói tin (`common/WireGuard`), nhưng chưa giới
+  hạn số kết nối đồng thời.
+- Xung đột khi sửa phiên được phát hiện bằng `revision`; thao tác xóa và hủy chưa kiểm `revision`.
 - Server lưu file mỗi 2 giây, nên nếu bị tắt đột ngột có thể mất thay đổi vài giây cuối.
 - Chưa làm Auto-bidding, Anti-sniping, biểu đồ giá (phần tùy chọn).
 - Đếm ngược tính theo đồng hồ máy client; server mới là nơi quyết định phiên đã hết giờ.
 - Menu chuột phải trong ô nhập do JavaFX cung cấp nên có thể hiện tiếng Anh.
-- Server đọc đối tượng từ socket bằng `ObjectInputStream` mà chưa giới hạn các lớp được phép (`ObjectInputFilter`), nên chỉ chạy trong mạng tin cậy, không mở ra mạng công cộng.
 - Tiền dùng kiểu `double` (đủ cho phạm vi môn học); nếu làm thật nên dùng `long` hoặc `BigDecimal`.
 - Nhật ký "cập nhật trực tiếp" chỉ có từ lúc đăng nhập và chỉ hiện của phiên đang xem; không phải toàn bộ lịch sử đấu giá.
 - Mất kết nối thì chưa tự kết nối lại; nút "Tải lại danh sách" chỉ giúp khi lần tải đầu bị lỗi, mất kết nối thì cần đăng nhập lại.

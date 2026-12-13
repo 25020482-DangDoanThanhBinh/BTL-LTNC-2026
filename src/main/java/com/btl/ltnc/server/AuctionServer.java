@@ -53,6 +53,7 @@ public class AuctionServer implements AuctionObserver {
         } else {
             snapshot.users().forEach(userDao::save);
             snapshot.auctions().forEach(auctionDao::save);
+            persistence.markDirty(); // ghi lai de mat khau cu (neu co) duoc luu duoi dang bam
         }
         router = new CommandRouter(auctionService, authService, new UserService(userDao), persistence::markDirty);
         auctionService.addObserver(this);
