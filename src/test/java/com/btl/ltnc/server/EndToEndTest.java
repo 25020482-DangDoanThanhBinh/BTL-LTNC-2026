@@ -94,7 +94,7 @@ public class EndToEndTest {
             assertEquals("Chỉ người bán mới được tạo phiên",
                     rejected(() -> buyer.createAuction("ART", art(5000), 100, 1)));
             assertEquals("Bạn không có quyền quản lý phiên này",
-                    rejected(() -> buyer.changeStatus("AUC-101", AuctionStatus.CANCELED)));
+                    rejected(() -> buyer.changeStatus("AUC-101", AuctionStatus.RUNNING, AuctionStatus.CANCELED)));
             assertEquals("Chỉ quản trị viên mới có quyền này", rejected(buyer::listUsers));
         } finally {
             server.stop();

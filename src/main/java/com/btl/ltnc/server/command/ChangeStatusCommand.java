@@ -16,7 +16,7 @@ public class ChangeStatusCommand implements Command<Request.ChangeStatus> {
     @Override
     public Serializable execute(Request.ChangeStatus request, ClientContext client) throws Exception {
         Permissions.requireManager(client.user(), service.require(request.auctionId()));
-        service.changeStatus(request.auctionId(), request.target());
+        service.changeStatus(request.auctionId(), request.expectedStatus(), request.target());
         return null;
     }
 }

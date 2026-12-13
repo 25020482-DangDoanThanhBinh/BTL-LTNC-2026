@@ -90,10 +90,27 @@ public class AuctionService {
     }
 
     public Auction changeStatus(String auctionId, AuctionStatus target) throws AuctionClosedException {
+        try {
+            return changeStatus(auctionId, null, target);
+        } catch (StaleDataException impossible) {
+            throw new IllegalStateException(impossible); // khong co expected thi khong the lech
+        }
+    }
+
+    /**
+     * Chi chuyen neu phien con dung trang thai ma client dang nhin thay (kiem tra trong cung khoa).
+     * expected = null: khong kiem tra (dung cho tac vu noi bo cua server).
+     */
+    public Auction changeStatus(String auctionId, AuctionStatus expected, AuctionStatus target)
+            throws AuctionClosedException, StaleDataException {
         ReentrantLock lock = lockFor(auctionId);
         lock.lock();
         try {
             Auction auction = require(auctionId);
+            if (expected != null && auction.getStatus() != expected) {
+                throw new StaleDataException("Trạng thái phiên đã được người khác thay đổi. "
+                        + "Vui lòng xem lại phiên trước khi thao tác.");
+            }
             auction.moveTo(target);
             observers.forEach(o -> o.onAuctionChanged(auction));
             return auction;

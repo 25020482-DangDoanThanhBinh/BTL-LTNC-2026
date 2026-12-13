@@ -44,7 +44,7 @@ public class SocketIntegrationTest {
             assertTrue(seen.await(5, TimeUnit.SECONDS));
             assertThrows(RequestFailedException.class, () -> buyer.placeBid("AUC-101", 31_100_000));
             assertThrows(RequestFailedException.class,
-                    () -> buyer.changeStatus("AUC-101", AuctionStatus.CANCELED));
+                    () -> buyer.changeStatus("AUC-101", AuctionStatus.RUNNING, AuctionStatus.CANCELED));
 
             seller.createAuction("ART", new ItemSpec("Tranh", "", 5000, Map.of("artist", "A", "yearCreated", "2000")),
                     100, 3);
@@ -52,8 +52,8 @@ public class SocketIntegrationTest {
             seller.updateAuction("AUC-103", "ART",
                     new ItemSpec("Tranh moi", "", 6000, Map.of("artist", "A", "yearCreated", "2000")), 100, 0);
             seller.deleteAuction("AUC-103", 1);
-            seller.changeStatus("AUC-101", AuctionStatus.FINISHED);
-            seller.changeStatus("AUC-101", AuctionStatus.PAID);
+            seller.changeStatus("AUC-101", AuctionStatus.RUNNING, AuctionStatus.FINISHED);
+            seller.changeStatus("AUC-101", AuctionStatus.FINISHED, AuctionStatus.PAID);
 
             assertThrows(RequestFailedException.class, () -> seller.listUsers());
             assertEquals(4, admin.listUsers().size());

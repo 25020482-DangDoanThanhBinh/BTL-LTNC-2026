@@ -27,7 +27,7 @@ public interface AuctionGateway extends AutoCloseable {
 
     void deleteAuction(String auctionId, int expectedRevision) throws IOException;
 
-    void changeStatus(String auctionId, AuctionStatus target) throws IOException;
+    void changeStatus(String auctionId, AuctionStatus expected, AuctionStatus target) throws IOException;
 
     List<UserDto> listUsers() throws IOException;
 

@@ -452,8 +452,10 @@ public class SellerItemsController {
     }
 
     private void sendStatus(AuctionStatus target, String done) {
+        AuctionDto seen = table.getSelectionModel().getSelectedItem();
+        AuctionStatus expected = seen == null ? null : seen.status(); // trang thai nguoi dung dang thay
         onSelected(id -> g -> {
-            g.changeStatus(id, target);
+            g.changeStatus(id, expected, target);
             return id;
         }, done, false);
     }

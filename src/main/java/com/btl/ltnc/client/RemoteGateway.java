@@ -58,8 +58,8 @@ public class RemoteGateway implements AuctionGateway {
     }
 
     @Override
-    public void changeStatus(String auctionId, AuctionStatus target) throws IOException {
-        client.send(new Request.ChangeStatus(auctionId, target));
+    public void changeStatus(String auctionId, AuctionStatus expected, AuctionStatus target) throws IOException {
+        client.send(new Request.ChangeStatus(auctionId, expected, target));
     }
 
     @Override
