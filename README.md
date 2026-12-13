@@ -4,7 +4,7 @@ Hệ thống đấu giá trực tuyến (Client–Server, Java 21, JavaFX), Lậ
 
 ## Phạm vi
 
-Bản này dừng ở yêu cầu đến tuần 10. Các màn hình: đăng nhập, đăng ký, danh sách phiên, chi tiết và đặt giá, quản lý sản phẩm (Seller/Admin), quản lý người dùng (Admin).
+Bản này làm đến hết tuần 12. Các màn hình: đăng nhập, đăng ký, danh sách phiên, chi tiết và đặt giá, quản lý sản phẩm (Seller/Admin), quản lý người dùng (Admin).
 
 ## Kiến trúc
 
@@ -22,6 +22,20 @@ mvn clean verify          # test + kiểm tra coverage
 mvn compile exec:java     # server, cổng 8888
 mvn javafx:run            # client; mở thêm terminal để chạy client thứ hai
 ```
+
+### Console Windows hiện `?` thay chữ có dấu
+
+Chạy trong cùng cửa sổ trước khi khởi động server (PowerShell):
+
+```powershell
+chcp 65001
+$env:MAVEN_OPTS = "-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8"
+mvn compile exec:java
+```
+
+Với `cmd`, thay dòng thứ hai bằng `set MAVEN_OPTS=-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8`.
+
+Chạy client trên máy khác: thêm thuộc tính `auction.host` là địa chỉ máy chủ vào tùy chọn JVM của client.
 
 Tài khoản mẫu (mật khẩu `1234`): `nguoiban`, `nguoimua1`, `nguoimua2`, `admin`.
 
@@ -71,12 +85,19 @@ stateDiagram-v2
 
 - **Bidder:** chọn phiên RUNNING, nhập giá, bấm "Đặt giá". Giá và người dẫn đầu cập nhật trên mọi client.
 - **Seller:** mở "Quản lý sản phẩm" để tạo, sửa, xóa (khi phiên OPEN), bắt đầu, kết thúc, xác nhận thanh toán, hủy phiên của mình.
-- **Admin:** quản lý mọi phiên; khóa và mở khóa tài khoản.
+- **Admin:** quản lý mọi phiên (không tạo mới); khóa và mở khóa tài khoản, trừ tài khoản quản trị.
+- Một tài khoản **được phép** đăng nhập ở nhiều nơi cùng lúc; luật đặt giá vẫn được kiểm ở server.
+- Ô số tiền tự cập nhật theo giá tối thiểu mới, trừ khi bạn đang gõ số khác.
 
 ## Test
 
 `mvn clean verify` chạy JUnit và JaCoCo (ngưỡng 60% dòng). Coverage **không tính** gói `ui`, nên con số 60% chỉ áp dụng cho lõi nghiệp vụ và mạng, không phải toàn bộ source. Muốn đo toàn bộ cần thêm test cho giao diện.
 Báo cáo nằm ở `target/site/jacoco/index.html`. `mvn checkstyle:check` kiểm tra quy ước code.
+
+## Kiểm thử tay và ảnh chụp
+
+Bảng kiểm theo vai trò và kịch bản E1–E10 nằm ở [docs/KIEM_THU.md](docs/KIEM_THU.md).
+Ảnh chụp màn hình chưa có; nhóm chụp khi bấm thử và lưu vào `docs/anh/`.
 
 ## Kịch bản demo
 
@@ -94,3 +115,6 @@ Phiên tạo từ giao diện tính thời lượng theo giờ; việc tự đó
 - Mật khẩu lưu và truyền dạng chữ thường; socket không mã hóa, chỉ dùng cho demo.
 - Server lưu file mỗi 2 giây, nên nếu bị tắt đột ngột có thể mất thay đổi vài giây cuối.
 - Chưa làm Auto-bidding, Anti-sniping, biểu đồ giá (phần tùy chọn).
+- Đếm ngược tính theo đồng hồ máy client; server mới là nơi quyết định phiên đã hết giờ.
+- Menu chuột phải trong ô nhập do JavaFX cung cấp nên có thể hiện tiếng Anh.
+- Chưa có bộ lọc trạng thái trên danh sách phiên (mục làm đẹp, đã cắt).
