@@ -14,10 +14,10 @@ public abstract class Item implements Serializable {
 
     protected Item(String itemId, ItemSpec spec) {
         if (!(spec.startingPrice() > 0) || Double.isInfinite(spec.startingPrice())) {
-            throw new IllegalArgumentException("Gia khoi diem phai lon hon 0");
+            throw new IllegalArgumentException("Giá khởi điểm phải lớn hơn 0");
         }
         if (spec.name() == null || spec.name().isBlank()) {
-            throw new IllegalArgumentException("Ten san pham khong duoc de trong");
+            throw new IllegalArgumentException("Tên sản phẩm không được để trống");
         }
         this.itemId = itemId;
         this.name = spec.name().trim();

@@ -10,6 +10,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Phien dau gia: noi duy nhat giu luat dat gia va chuyen trang thai. */
 public class Auction implements Serializable {
@@ -31,7 +32,7 @@ public class Auction implements Serializable {
 
     private void setDetails(Item newItem, double increment) {
         if (!(increment > 0) || Double.isInfinite(increment)) {
-            throw new IllegalArgumentException("Buoc gia phai lon hon 0");
+            throw new IllegalArgumentException("Bước giá phải lớn hơn 0");
         }
         this.item = newItem;
         this.bidIncrement = increment;
@@ -44,33 +45,34 @@ public class Auction implements Serializable {
 
     public synchronized void requireOpen() throws AuctionClosedException {
         if (status != AuctionStatus.OPEN) {
-            throw new AuctionClosedException("Chi sua/xoa duoc phien o trang thai OPEN");
+            throw new AuctionClosedException("Chỉ sửa hoặc xóa được phiên đang chờ bắt đầu");
         }
     }
 
     public synchronized Bid placeBid(Bidder bidder, double amount)
             throws InvalidBidException, AuctionClosedException, AuthenticationException {
         if (bidder == null || !bidder.isActive()) {
-            throw new AuthenticationException("Tai khoan khong hop le hoac da bi khoa");
+            throw new AuthenticationException("Tài khoản không hợp lệ hoặc đã bị khóa");
         }
         if (status != AuctionStatus.RUNNING) {
-            throw new AuctionClosedException("Phien dau gia khong o trang thai RUNNING (hien tai: " + status + ")");
+            throw new AuctionClosedException("Phiên đấu giá hiện không diễn ra");
         }
         if (isExpired()) {
-            throw new AuctionClosedException("Phien dau gia da het thoi gian");
+            throw new AuctionClosedException("Phiên đấu giá đã hết thời gian");
         }
         if (seller.getUserId().equals(bidder.getUserId())) {
-            throw new InvalidBidException("Nguoi ban khong the tu dat gia san pham cua minh");
+            throw new InvalidBidException("Người bán không thể tự đặt giá sản phẩm của mình");
         }
         if (!Double.isFinite(amount)) {
-            throw new InvalidBidException("So tien dat gia khong hop le");
+            throw new InvalidBidException("Số tiền đặt giá không hợp lệ");
         }
         double minNext = getCurrentPrice() + bidIncrement;
         if (amount < minNext) {
-            throw new InvalidBidException("Gia dat toi thieu phai la " + String.format("%.0f", minNext));
+            throw new InvalidBidException("Giá đặt tối thiểu phải là "
+                    + String.format(Locale.forLanguageTag("vi-VN"), "%,.0f VND", minNext));
         }
         if (amount > bidder.getBalance()) {
-            throw new InvalidBidException("So du khong du de dat gia");
+            throw new InvalidBidException("Số dư không đủ để đặt giá");
         }
         Bid bid = new Bid(bidder, amount);
         bids.add(bid);
@@ -79,10 +81,10 @@ public class Auction implements Serializable {
 
     public synchronized void moveTo(AuctionStatus next) throws AuctionClosedException {
         if (!status.canGoTo(next)) {
-            throw new AuctionClosedException("Khong the chuyen tu " + status + " sang " + next);
+            throw new AuctionClosedException("Không thể chuyển phiên sang trạng thái này");
         }
         if (next == AuctionStatus.PAID && bids.isEmpty()) {
-            throw new AuctionClosedException("Phien khong co nguoi thang de thanh toan");
+            throw new AuctionClosedException("Phiên không có người thắng để thanh toán");
         }
         status = next;
     }

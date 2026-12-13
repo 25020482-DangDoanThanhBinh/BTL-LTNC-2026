@@ -27,7 +27,7 @@ public class LoginController {
             return;
         }
         busy = true;
-        messageLabel.setText("Dang dang nhap...");
+        messageLabel.setText("Đang đăng nhập...");
         String username = usernameField.getText();
         String password = passwordField.getText();
         Async.run(() -> Session.getInstance().connect().login(username, password), this::openMain,

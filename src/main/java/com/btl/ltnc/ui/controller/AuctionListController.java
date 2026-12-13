@@ -43,8 +43,8 @@ public class AuctionListController {
     @FXML
     public void initialize() {
         UserDto user = Session.getInstance().user();
-        userLabel.setText(user.username() + " (" + user.role() + ")"
-                + ("BIDDER".equals(user.role()) ? " | So du: " + Formatters.money(user.balance()) : ""));
+        userLabel.setText(user.username() + " (" + Formatters.role(user.role()) + ")"
+                + ("BIDDER".equals(user.role()) ? " | Số dư: " + Formatters.money(user.balance()) : ""));
         show(itemsButton, !"BIDDER".equals(user.role()));
         show(usersButton, "ADMIN".equals(user.role()));
         AuctionTables.columns(idColumn, nameColumn, priceColumn, statusColumn);
@@ -60,16 +60,24 @@ public class AuctionListController {
         });
         table.setItems(App.store().auctions());
         App.store().beginLoad();
-        Async.run(() -> Session.getInstance().gateway().listAuctions(), App.store()::finishLoad,
-                error -> {
-                    App.store().finishLoad(null);
-                    messageLabel.setText(error);
-                });
+        table.setPlaceholder(new Label("Đang tải danh sách phiên..."));
+        Async.run(() -> Session.getInstance().gateway().listAuctions(), loaded -> {
+            App.store().finishLoad(loaded);
+            table.setPlaceholder(new Label("Chưa có phiên đấu giá nào."));
+        }, error -> {
+            App.store().finishLoad(null);
+            table.setPlaceholder(new Label("Không tải được danh sách phiên."));
+            messageLabel.setText(error);
+        });
     }
 
     private void restoreSelection() {
         updating = false;
         int i = App.store().indexOf(selectedId);
+        if (i < 0 && selectedId == null && !App.store().auctions().isEmpty()) {
+            i = 0;
+            selectedId = App.store().auctions().get(0).id();
+        }
         if (i >= 0) {
             table.getSelectionModel().select(i);
             detailController.show(App.store().auctions().get(i));
@@ -85,12 +93,12 @@ public class AuctionListController {
 
     @FXML
     private void handleItems() throws IOException {
-        App.modal("seller_items", "Quan ly san pham");
+        App.modal("seller_items", "Quản lý sản phẩm");
     }
 
     @FXML
     private void handleUsers() throws IOException {
-        App.modal("admin_users", "Quan ly nguoi dung");
+        App.modal("admin_users", "Quản lý người dùng");
     }
 
     @FXML

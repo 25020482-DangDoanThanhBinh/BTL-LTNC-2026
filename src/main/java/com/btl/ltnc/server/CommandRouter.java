@@ -50,7 +50,7 @@ public class CommandRouter {
             afterSuccess.run();
             return response;
         } catch (Exception ex) {
-            String message = ex.getMessage() == null ? "Yeu cau khong hop le" : ex.getMessage();
+            String message = ex.getMessage() == null ? "Yêu cầu không hợp lệ" : ex.getMessage();
             return new Response(call.id(), message, null);
         }
     }

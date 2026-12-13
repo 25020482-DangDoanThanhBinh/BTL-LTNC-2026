@@ -12,7 +12,7 @@ final class Permissions {
 
     static void requireManager(User user, Auction auction) throws AuthenticationException {
         if (!(user instanceof Admin) && !user.getUserId().equals(auction.getSeller().getUserId())) {
-            throw new AuthenticationException("Ban khong co quyen quan ly phien nay");
+            throw new AuthenticationException("Bạn không có quyền quản lý phiên này");
         }
     }
 }

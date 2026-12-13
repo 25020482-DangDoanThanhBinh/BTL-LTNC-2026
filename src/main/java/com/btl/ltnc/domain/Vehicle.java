@@ -27,7 +27,9 @@ public class Vehicle extends Item {
 
     @Override
     public String getItemDetails() {
-        return "[Phuong tien] " + getName() + " - Hang xe: " + manufacturer + " - Da di: " + mileage + " km";
+        String km = mileage == Math.rint(mileage) ? String.valueOf((long) mileage) : String.valueOf(mileage);
+        return "Loại sản phẩm: Phương tiện\nTên sản phẩm: " + getName()
+                + "\nHãng sản xuất: " + manufacturer + "\nSố km đã đi: " + km + " km";
     }
 
     @Override

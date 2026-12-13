@@ -80,9 +80,9 @@ public class AuctionClient implements AutoCloseable {
             return response.data();
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new IOException("Bi gian doan", ex);
+            throw new IOException("Bị gián đoạn", ex);
         } catch (ExecutionException | TimeoutException ex) {
-            throw new IOException("Khong nhan duoc phan hoi tu Server", ex);
+            throw new IOException("Không nhận được phản hồi từ máy chủ", ex);
         } finally {
             pending.remove(id);
         }
@@ -95,6 +95,6 @@ public class AuctionClient implements AutoCloseable {
         } catch (IOException ignored) {
             // socket da dong
         }
-        pending.values().forEach(f -> f.completeExceptionally(new IOException("Mat ket noi")));
+        pending.values().forEach(f -> f.completeExceptionally(new IOException("Mất kết nối đến máy chủ")));
     }
 }

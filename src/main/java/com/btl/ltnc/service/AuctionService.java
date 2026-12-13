@@ -38,10 +38,10 @@ public class AuctionService {
     public synchronized Auction createAuction(Seller seller, String type, ItemSpec spec, double increment,
             LocalDateTime endTime) throws AuthenticationException {
         if (seller == null || !seller.isActive()) {
-            throw new AuthenticationException("Tai khoan nguoi ban khong hop le hoac bi khoa");
+            throw new AuthenticationException("Tài khoản người bán không hợp lệ hoặc bị khóa");
         }
         if (endTime == null || !endTime.isAfter(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Thoi gian ket thuc phai o tuong lai");
+            throw new IllegalArgumentException("Thời gian kết thúc phải ở tương lai");
         }
         Item item = ItemCreators.create(type, UUID.randomUUID().toString(), spec);
         do {
@@ -151,7 +151,7 @@ public class AuctionService {
     public Auction require(String auctionId) throws AuctionClosedException {
         Auction auction = dao.findById(auctionId);
         if (auction == null) {
-            throw new AuctionClosedException("Khong tim thay phien dau gia: " + auctionId);
+            throw new AuctionClosedException("Không tìm thấy phiên đấu giá: " + auctionId);
         }
         return auction;
     }

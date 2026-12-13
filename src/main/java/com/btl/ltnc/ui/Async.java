@@ -24,7 +24,7 @@ public final class Async {
                 T result = work.call();
                 Platform.runLater(() -> onSuccess.accept(result));
             } catch (Exception ex) {
-                String message = ex.getMessage() == null ? "Khong ket noi duoc Server" : ex.getMessage();
+                String message = ex.getMessage() == null ? "Không thể kết nối đến máy chủ" : ex.getMessage();
                 Platform.runLater(() -> onError.accept(message));
             }
         });

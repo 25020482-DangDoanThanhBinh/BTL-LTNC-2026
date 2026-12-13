@@ -13,13 +13,13 @@
     <padding>
         <Insets top="18" right="18" bottom="18" left="18"/>
     </padding>
-    <Label text="Dang ky"/>
-    <TextField fx:id="usernameField" promptText="Ten dang nhap"/>
-    <PasswordField fx:id="passwordField" promptText="Mat khau (tu 4 ky tu)"/>
+    <Label text="Đăng ký tài khoản"/>
+    <TextField fx:id="usernameField" promptText="Tên đăng nhập"/>
+    <PasswordField fx:id="passwordField" promptText="Mật khẩu (từ 4 ký tự)"/>
     <TextField fx:id="emailField" promptText="Email"/>
     <ComboBox fx:id="roleBox"/>
-    <TextField fx:id="balanceField" promptText="So du (Bidder)"/>
-    <Button text="Tao tai khoan" onAction="#handleRegister"/>
-    <Button text="Quay lai" onAction="#handleBack"/>
+    <TextField fx:id="balanceField" promptText="Số dư ban đầu (VND)"/>
+    <Button text="Tạo tài khoản" onAction="#handleRegister"/>
+    <Button text="Quay lại" onAction="#handleBack"/>
     <Label fx:id="messageLabel" wrapText="true"/>
 </VBox>

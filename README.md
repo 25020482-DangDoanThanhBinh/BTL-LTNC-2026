@@ -69,8 +69,8 @@ stateDiagram-v2
 
 ## Hướng dẫn chức năng
 
-- **Bidder:** chọn phiên RUNNING, nhập giá, bấm "Dat gia". Giá và người dẫn đầu cập nhật trên mọi client.
-- **Seller:** mở "Quan ly san pham" để tạo, sửa, xóa (khi phiên OPEN), bắt đầu, kết thúc, xác nhận thanh toán, hủy phiên của mình.
+- **Bidder:** chọn phiên RUNNING, nhập giá, bấm "Đặt giá". Giá và người dẫn đầu cập nhật trên mọi client.
+- **Seller:** mở "Quản lý sản phẩm" để tạo, sửa, xóa (khi phiên OPEN), bắt đầu, kết thúc, xác nhận thanh toán, hủy phiên của mình.
 - **Admin:** quản lý mọi phiên; khóa và mở khóa tài khoản.
 
 ## Test
@@ -81,9 +81,9 @@ Báo cáo nằm ở `target/site/jacoco/index.html`. `mvn checkstyle:check` ki�
 ## Kịch bản demo
 
 1. Chạy server và 3 client: `nguoiban`, `nguoimua1`, `nguoimua2`.
-2. Seller tạo phiên rồi bấm "Bat dau".
+2. Seller tạo phiên rồi bấm "Bắt đầu".
 3. `nguoimua1` đặt giá, `nguoimua2` thấy giá mới ngay, rồi đặt cao hơn.
-4. Seller bấm "Ket thuc"; màn hình chi tiết hiện người thắng.
+4. Seller bấm "Kết thúc"; màn hình chi tiết hiện người thắng.
 5. Tắt server, chạy lại, đăng nhập lại: phiên và giá vẫn còn.
 
 Phiên tạo từ giao diện tính thời lượng theo giờ; việc tự đóng khi hết giờ được chứng minh bằng `Week10ScenarioTest`.

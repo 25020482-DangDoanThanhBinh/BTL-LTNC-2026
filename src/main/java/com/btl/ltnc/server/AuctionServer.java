@@ -66,16 +66,16 @@ public class AuctionServer implements AuctionObserver {
         userDao.save(new Admin("U04", "admin", "1234", "admin@gmail.com"));
         try {
             Auction first = auctionService.createAuction(seller, "ELECTRONICS",
-                    new ItemSpec("MacBook Pro M3", "May dep 99%", 30_000_000,
+                    new ItemSpec("MacBook Pro M3", "Máy đẹp 99%", 30_000_000,
                             Map.of("brand", "Apple", "warrantyMonths", "12")),
                     500_000, LocalDateTime.now().plusHours(4));
             auctionService.createAuction(seller, "ART",
-                    new ItemSpec("Tranh Son Dau Co", "Phong canh Viet Nam", 15_000_000,
-                            Map.of("artist", "To Ngoc Van", "yearCreated", "1960")),
+                    new ItemSpec("Tranh sơn dầu cổ", "Phong cảnh Việt Nam", 15_000_000,
+                            Map.of("artist", "Tô Ngọc Vân", "yearCreated", "1960")),
                     500_000, LocalDateTime.now().plusHours(6));
             auctionService.startAuction(first.getAuctionId());
         } catch (Exception ex) {
-            throw new IllegalStateException("Khong tao duoc du lieu mau", ex);
+            throw new IllegalStateException("Không tạo được dữ liệu mẫu", ex);
         }
     }
 
@@ -83,7 +83,7 @@ public class AuctionServer implements AuctionObserver {
         serverSocket = new ServerSocket(port);
         scheduler = new AuctionScheduler(auctionService);
         pool.execute(this::acceptLoop);
-        System.out.println("=== AUCTION SERVER DANG CHAY TAI CONG " + getLocalPort() + " ===");
+        System.out.println("[Server] Đang chạy tại cổng " + getLocalPort());
     }
 
     private void acceptLoop() {
@@ -95,7 +95,7 @@ public class AuctionServer implements AuctionObserver {
                 pool.execute(handler);
             } catch (IOException ex) {
                 if (!serverSocket.isClosed()) {
-                    System.err.println("[Server] Loi ket noi: " + ex.getMessage());
+                    System.err.println("[Server] Lỗi kết nối: " + ex.getMessage());
                 }
             }
         }

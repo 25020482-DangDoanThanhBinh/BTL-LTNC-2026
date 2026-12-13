@@ -23,14 +23,14 @@ public class UserService {
         requireAdmin(actor);
         User target = dao.findById(userId);
         if (target == null || target instanceof Admin) {
-            throw new AuthenticationException("Khong the khoa/mo tai khoan nay");
+            throw new AuthenticationException("Không thể khóa hoặc mở khóa tài khoản này");
         }
         target.setActive(active);
     }
 
     private void requireAdmin(User actor) throws AuthenticationException {
         if (!(actor instanceof Admin) || !actor.isActive()) {
-            throw new AuthenticationException("Chi ADMIN moi co quyen nay");
+            throw new AuthenticationException("Chỉ quản trị viên mới có quyền này");
         }
     }
 }

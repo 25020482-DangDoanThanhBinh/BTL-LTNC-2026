@@ -14,9 +14,9 @@
     </padding>
     <Label fx:id="titleLabel" wrapText="true" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
     <Label fx:id="infoLabel" wrapText="true"/>
-    <TextField fx:id="amountField" promptText="So tien dat gia"/>
-    <Button fx:id="bidButton" text="Dat gia" onAction="#handleBid"/>
+    <TextField fx:id="amountField" promptText="Số tiền đặt giá"/>
+    <Button fx:id="bidButton" text="Đặt giá" onAction="#handleBid"/>
     <Label fx:id="messageLabel" wrapText="true"/>
-    <Label text="Nhat ky realtime"/>
+    <Label text="Lịch sử cập nhật"/>
     <TextArea fx:id="logArea" editable="false" VBox.vgrow="ALWAYS"/>
 </VBox>

@@ -37,7 +37,7 @@ public class Persistence implements AutoCloseable {
             storage.save(new Snapshot(users.findAll(), auctions.findAll()));
         } catch (IOException ex) {
             dirty.set(true);
-            System.err.println("[Server] Loi luu du lieu: " + ex.getMessage());
+            System.err.println("[Server] Lỗi lưu dữ liệu: " + ex.getMessage());
         }
     }
 

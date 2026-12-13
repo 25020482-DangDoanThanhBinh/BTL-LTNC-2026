@@ -15,12 +15,12 @@
     </padding>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn fx:id="nameColumn" text="Tai khoan" prefWidth="200"/>
-            <TableColumn fx:id="roleColumn" text="Vai tro" prefWidth="120"/>
-            <TableColumn fx:id="activeColumn" text="Trang thai" prefWidth="140"/>
+            <TableColumn fx:id="nameColumn" text="Tài khoản" prefWidth="200"/>
+            <TableColumn fx:id="roleColumn" text="Vai trò" prefWidth="120"/>
+            <TableColumn fx:id="activeColumn" text="Trạng thái" prefWidth="140"/>
         </columns>
     </TableView>
-    <Button text="Khoa" onAction="#handleBan"/>
-    <Button text="Mo khoa" onAction="#handleUnban"/>
+    <Button text="Khóa" onAction="#handleBan"/>
+    <Button text="Mở khóa" onAction="#handleUnban"/>
     <Label fx:id="messageLabel"/>
 </VBox>

@@ -16,18 +16,18 @@
         <HBox spacing="10" style="-fx-padding: 12;">
             <Label fx:id="userLabel"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button fx:id="itemsButton" text="Quan ly san pham" onAction="#handleItems"/>
-            <Button fx:id="usersButton" text="Quan ly nguoi dung" onAction="#handleUsers"/>
-            <Button text="Dang xuat" onAction="#handleLogout"/>
+            <Button fx:id="itemsButton" text="Quản lý sản phẩm" onAction="#handleItems"/>
+            <Button fx:id="usersButton" text="Quản lý người dùng" onAction="#handleUsers"/>
+            <Button text="Đăng xuất" onAction="#handleLogout"/>
         </HBox>
     </top>
     <center>
         <TableView fx:id="table">
         <columns>
-            <TableColumn fx:id="idColumn" text="Ma phien" prefWidth="90"/>
-            <TableColumn fx:id="nameColumn" text="San pham" prefWidth="220"/>
-            <TableColumn fx:id="priceColumn" text="Gia" prefWidth="150"/>
-            <TableColumn fx:id="statusColumn" text="Trang thai" prefWidth="110"/>
+            <TableColumn fx:id="idColumn" text="Mã phiên" prefWidth="90"/>
+            <TableColumn fx:id="nameColumn" text="Sản phẩm" prefWidth="220"/>
+            <TableColumn fx:id="priceColumn" text="Giá" prefWidth="150"/>
+            <TableColumn fx:id="statusColumn" text="Trạng thái" prefWidth="110"/>
         </columns>
         </TableView>
     </center>

@@ -44,18 +44,18 @@ public class AuctionDetailController {
                 && "BIDDER".equals(Session.getInstance().user().role());
         bidButton.setDisable(!canBid);
         if (selected == null) {
-            titleLabel.setText("Chua chon phien");
+            titleLabel.setText("Chưa chọn phiên đấu giá");
             infoLabel.setText("");
             return;
         }
         titleLabel.setText(selected.id() + " - " + selected.spec().name());
         infoLabel.setText(selected.details()
-                + "\nNguoi ban: " + selected.sellerName()
-                + "\nGia hien tai: " + Formatters.money(selected.currentPrice())
+                + "\nNgười bán: " + selected.sellerName()
+                + "\nGiá hiện tại: " + Formatters.money(selected.currentPrice())
                 + leaderLine(selected)
-                + "\nGia toi thieu tiep theo: " + Formatters.money(selected.minNextBid())
-                + "\nPhi van chuyen: " + Formatters.money(selected.shippingFee())
-                + "\nKet thuc: " + Formatters.time(selected.endTime()));
+                + "\nGiá tối thiểu tiếp theo: " + Formatters.money(selected.minNextBid())
+                + "\nPhí vận chuyển: " + Formatters.money(selected.shippingFee())
+                + "\nKết thúc: " + Formatters.time(selected.endTime()));
         if (switched) {
             amountField.setText(String.format("%.0f", selected.minNextBid()));
             messageLabel.setText("");
@@ -64,10 +64,10 @@ public class AuctionDetailController {
 
     private static String leaderLine(AuctionDto a) {
         if (a.status() == AuctionStatus.CANCELED) {
-            return "\nPhien da bi huy";
+            return "\nPhiên đấu giá đã bị hủy";
         }
         boolean ended = a.status() == AuctionStatus.FINISHED || a.status() == AuctionStatus.PAID;
-        return (ended ? "\nNguoi thang: " : "\nDan dau: ") + (a.leader() == null ? "Chua co" : a.leader());
+        return (ended ? "\nNgười thắng: " : "\nNgười dẫn đầu: ") + (a.leader() == null ? "Chưa có" : a.leader());
     }
 
     @FXML
@@ -79,16 +79,16 @@ public class AuctionDetailController {
         try {
             amount = Formatters.number(amountField.getText());
         } catch (NumberFormatException ex) {
-            messageLabel.setText("So tien khong hop le");
+            messageLabel.setText("Số tiền không hợp lệ");
             return;
         }
         String id = auction.id();
         sending = true;
         show(auction);
-        messageLabel.setText("Dang gui...");
+        messageLabel.setText("Đang xử lý...");
         Async.run(() -> {
             Session.getInstance().gateway().placeBid(id, amount);
-            return "Dat gia thanh cong";
+            return "Đặt giá thành công";
         }, this::done, this::done);
     }
 

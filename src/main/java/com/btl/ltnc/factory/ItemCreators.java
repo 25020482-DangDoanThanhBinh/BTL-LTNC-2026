@@ -18,7 +18,7 @@ public final class ItemCreators {
     public static Item create(String type, String itemId, ItemSpec spec) {
         ItemCreator creator = type == null ? null : CREATORS.get(type.toUpperCase(Locale.ROOT));
         if (creator == null) {
-            throw new IllegalArgumentException("Loai san pham khong hop le: " + type);
+            throw new IllegalArgumentException("Loại sản phẩm không hợp lệ");
         }
         return creator.create(itemId, spec);
     }

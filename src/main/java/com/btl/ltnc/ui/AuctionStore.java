@@ -54,7 +54,7 @@ public class AuctionStore {
             if (i >= 0 && bid.amount() > auctions.get(i).currentPrice()) {
                 auctions.set(i, auctions.get(i).withBid(bid.bidder(), bid.amount()));
             }
-            log.add(bid.bidder() + " dat " + Formatters.money(bid.amount()) + " cho " + bid.auctionId());
+            log.add(bid.bidder() + " đặt " + Formatters.money(bid.amount()) + " cho phiên " + bid.auctionId());
         } else if (event instanceof Event.AuctionChanged changed) {
             AuctionDto auction = changed.auction();
             int i = indexOf(auction.id());
@@ -63,13 +63,13 @@ public class AuctionStore {
             } else {
                 auctions.add(auction);
             }
-            log.add(auction.id() + " -> " + auction.status());
+            log.add("Phiên " + auction.id() + ": " + Formatters.status(auction.status()));
         } else if (event instanceof Event.AuctionDeleted deleted) {
             int i = indexOf(deleted.auctionId());
             if (i >= 0) {
                 auctions.remove(i);
             }
-            log.add("Da xoa " + deleted.auctionId());
+            log.add("Đã xóa phiên " + deleted.auctionId());
         }
     }
 

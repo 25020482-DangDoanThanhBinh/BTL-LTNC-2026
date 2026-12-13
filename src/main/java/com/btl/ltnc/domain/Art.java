@@ -27,7 +27,8 @@ public class Art extends Item {
 
     @Override
     public String getItemDetails() {
-        return "[Nghe thuat] " + getName() + " - Tac gia: " + artist + " - Nam: " + yearCreated;
+        return "Loại sản phẩm: Nghệ thuật\nTên sản phẩm: " + getName()
+                + "\nHọa sĩ: " + artist + "\nNăm sáng tác: " + yearCreated;
     }
 
     @Override
