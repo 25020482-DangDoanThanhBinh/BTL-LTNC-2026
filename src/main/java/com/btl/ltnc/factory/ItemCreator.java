@@ -10,7 +10,7 @@ public interface ItemCreator {
     static String attr(ItemSpec spec, String key) {
         String value = spec.attrs().get(key);
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException("Thieu thuoc tinh: " + key);
+            throw new IllegalArgumentException("Vui lòng nhập đầy đủ thông tin sản phẩm");
         }
         return value.trim();
     }

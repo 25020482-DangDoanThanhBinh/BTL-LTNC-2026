@@ -8,7 +8,7 @@ public class Bidder extends User {
     public Bidder(String userId, String username, String password, String email, double balance) {
         super(userId, username, password, email);
         if (!(balance >= 0)) {
-            throw new IllegalArgumentException("So du ban dau khong duoc am");
+            throw new IllegalArgumentException("Số dư ban đầu không được âm");
         }
         this.balance = balance;
     }

@@ -30,8 +30,14 @@ public class RegisterController {
     @FXML
     public void initialize() {
         roleBox.setItems(FXCollections.observableArrayList("BIDDER", "SELLER"));
+        roleBox.setConverter(Formatters.labels(Formatters::role));
         roleBox.getSelectionModel().select("BIDDER");
-        balanceField.setText("50000000");
+        balanceField.setText("50.000.000");
+        roleBox.valueProperty().addListener((obs, old, role) -> {
+            boolean bidder = "BIDDER".equals(role);
+            balanceField.setVisible(bidder);
+            balanceField.setManaged(bidder);
+        });
     }
 
     @FXML
@@ -40,16 +46,16 @@ public class RegisterController {
         try {
             balance = "BIDDER".equals(roleBox.getValue()) ? Formatters.number(balanceField.getText()) : 0;
         } catch (NumberFormatException ex) {
-            messageLabel.setText("So du phai la so");
+            messageLabel.setText("Số dư phải là số hợp lệ");
             return;
         }
         String username = usernameField.getText();
         String password = passwordField.getText();
         String email = emailField.getText();
         String role = roleBox.getValue();
-        messageLabel.setText("Dang gui...");
+        messageLabel.setText("Đang xử lý...");
         Async.run(() -> Session.getInstance().connect().register(username, password, email, role, balance),
-                user -> messageLabel.setText("Dang ky thanh cong, hay quay lai dang nhap"),
+                user -> messageLabel.setText("Đăng ký thành công, hãy quay lại để đăng nhập"),
                 messageLabel::setText);
     }
 

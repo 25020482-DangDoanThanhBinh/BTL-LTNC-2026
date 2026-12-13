@@ -35,7 +35,7 @@ public class App extends Application {
 
     public static void show(String name, int width, int height) throws IOException {
         stage.setScene(new Scene(load(name), width, height));
-        stage.setTitle("He thong dau gia");
+        stage.setTitle("Hệ thống đấu giá trực tuyến");
         stage.centerOnScreen();
         stage.show();
     }

@@ -35,7 +35,7 @@ public class DataStorage {
         } catch (IOException | ClassNotFoundException | ClassCastException ex) {
             Path backup = file.resolveSibling(file.getFileName() + ".bak");
             Files.move(file, backup, StandardCopyOption.REPLACE_EXISTING);
-            System.err.println("[Storage] File cu khong doc duoc, da chuyen thanh " + backup);
+            System.err.println("[Storage] File cũ không đọc được, đã chuyển thành " + backup);
             return null;
         }
     }

@@ -13,7 +13,7 @@ public abstract class User implements Serializable {
 
     protected User(String userId, String username, String password, String email) {
         if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("Ten dang nhap khong duoc de trong");
+            throw new IllegalArgumentException("Tên đăng nhập không được để trống");
         }
         this.userId = userId;
         this.username = username;

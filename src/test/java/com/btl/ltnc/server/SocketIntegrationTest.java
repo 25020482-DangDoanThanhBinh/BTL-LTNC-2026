@@ -63,9 +63,12 @@ public class SocketIntegrationTest {
             server.stop();
         }
         AuctionServer restarted = new AuctionServer(0, new DataStorage(file));
-        assertEquals(AuctionStatus.PAID, restarted.getAuctionService().require("AUC-101").getStatus());
-        assertEquals(2, restarted.getAuctionService().getAllAuctions().size());
-        restarted.stop();
+        try {
+            assertEquals(AuctionStatus.PAID, restarted.getAuctionService().require("AUC-101").getStatus());
+            assertEquals(2, restarted.getAuctionService().getAllAuctions().size());
+        } finally {
+            restarted.stop();
+        }
     }
 
     @Test

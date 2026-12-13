@@ -35,7 +35,7 @@ public class ClientHandler implements Runnable, ClientContext {
     public User user() throws AuthenticationException {
         User current = user;
         if (current == null || !current.isActive()) {
-            throw new AuthenticationException("Chua dang nhap hoac tai khoan bi khoa");
+            throw new AuthenticationException("Chưa đăng nhập hoặc tài khoản bị khóa");
         }
         return current;
     }
@@ -66,7 +66,7 @@ public class ClientHandler implements Runnable, ClientContext {
                 }
             }
         } catch (IOException | ClassNotFoundException ex) {
-            System.out.println("[Server] Client ngat ket noi");
+            System.out.println("[Server] Một client đã ngắt kết nối");
         } finally {
             if (writer != null) {
                 writer.interrupt();

@@ -19,10 +19,10 @@ public class CreateAuctionCommand implements Command<Request.CreateAuction> {
     @Override
     public Serializable execute(Request.CreateAuction request, ClientContext client) throws Exception {
         if (!(client.user() instanceof Seller seller)) {
-            throw new AuthenticationException("Chi SELLER moi duoc tao phien");
+            throw new AuthenticationException("Chỉ người bán mới được tạo phiên");
         }
         if (request.hours() <= 0 || request.hours() > 24 * 365) {
-            throw new IllegalArgumentException("Thoi luong khong hop le");
+            throw new IllegalArgumentException("Thời lượng không hợp lệ");
         }
         return service.createAuction(seller, request.type(), request.spec(), request.increment(),
                 LocalDateTime.now().plusHours(request.hours())).getAuctionId();

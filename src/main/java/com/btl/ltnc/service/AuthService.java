@@ -18,10 +18,10 @@ public class AuthService {
     public User login(String username, String password) throws AuthenticationException {
         User user = username == null ? null : dao.findByUsername(username.trim());
         if (user == null || !user.passwordMatches(password)) {
-            throw new AuthenticationException("Sai ten dang nhap hoac mat khau");
+            throw new AuthenticationException("Sai tên đăng nhập hoặc mật khẩu");
         }
         if (!user.isActive()) {
-            throw new AuthenticationException("Tai khoan da bi khoa");
+            throw new AuthenticationException("Tài khoản đã bị khóa");
         }
         return user;
     }
@@ -29,16 +29,16 @@ public class AuthService {
     public synchronized User register(String username, String password, String email, String role,
             double balance) throws AuthenticationException {
         if (username == null || username.isBlank()) {
-            throw new AuthenticationException("Ten dang nhap khong duoc de trong");
+            throw new AuthenticationException("Tên đăng nhập không được để trống");
         }
         if (password == null || password.length() < 4) {
-            throw new AuthenticationException("Mat khau phai tu 4 ky tu tro len");
+            throw new AuthenticationException("Mật khẩu phải từ 4 ký tự trở lên");
         }
         if (email == null || !email.contains("@")) {
-            throw new AuthenticationException("Email khong hop le");
+            throw new AuthenticationException("Email không hợp lệ");
         }
         if (dao.findByUsername(username.trim()) != null) {
-            throw new AuthenticationException("Ten dang nhap da ton tai");
+            throw new AuthenticationException("Tên đăng nhập đã tồn tại");
         }
         do {
             sequence++;
@@ -50,7 +50,7 @@ public class AuthService {
         } else if ("BIDDER".equalsIgnoreCase(role) && balance >= 0 && Double.isFinite(balance)) {
             user = new Bidder(id, username.trim(), password, email.trim(), balance);
         } else {
-            throw new AuthenticationException("Vai tro hoac so du khong hop le");
+            throw new AuthenticationException("Vai trò hoặc số dư không hợp lệ");
         }
         dao.save(user);
         return user;

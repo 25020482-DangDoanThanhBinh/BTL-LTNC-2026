@@ -16,28 +16,28 @@
     </padding>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn fx:id="idColumn" text="Ma phien" prefWidth="90"/>
-            <TableColumn fx:id="nameColumn" text="San pham" prefWidth="220"/>
-            <TableColumn fx:id="priceColumn" text="Gia" prefWidth="150"/>
-            <TableColumn fx:id="statusColumn" text="Trang thai" prefWidth="110"/>
+            <TableColumn fx:id="idColumn" text="Mã phiên" prefWidth="90"/>
+            <TableColumn fx:id="nameColumn" text="Sản phẩm" prefWidth="220"/>
+            <TableColumn fx:id="priceColumn" text="Giá" prefWidth="150"/>
+            <TableColumn fx:id="statusColumn" text="Trạng thái" prefWidth="110"/>
         </columns>
     </TableView>
     <ComboBox fx:id="typeBox"/>
-    <TextField fx:id="nameField" promptText="Ten san pham"/>
-    <TextField fx:id="descField" promptText="Mo ta"/>
-    <TextField fx:id="priceField" promptText="Gia khoi diem"/>
-    <TextField fx:id="incrementField" promptText="Buoc gia"/>
-    <TextField fx:id="hoursField" promptText="Thoi luong (gio, khi tao moi)"/>
-    <TextField fx:id="attr1Field" promptText=""/>
-    <TextField fx:id="attr2Field" promptText=""/>
+    <TextField fx:id="nameField" promptText="Tên sản phẩm"/>
+    <TextField fx:id="descField" promptText="Mô tả"/>
+    <TextField fx:id="priceField" promptText="Giá khởi điểm"/>
+    <TextField fx:id="incrementField" promptText="Bước giá"/>
+    <TextField fx:id="hoursField" promptText="Thời lượng (giờ, khi tạo mới)"/>
+    <TextField fx:id="attr1Field"/>
+    <TextField fx:id="attr2Field"/>
     <HBox spacing="8">
-    <Button text="Tao moi" onAction="#handleCreate"/>
-    <Button text="Sua" onAction="#handleUpdate"/>
-    <Button text="Xoa" onAction="#handleDelete"/>
-    <Button text="Bat dau" onAction="#handleStart"/>
-    <Button text="Ket thuc" onAction="#handleFinish"/>
-    <Button text="Thanh toan" onAction="#handlePay"/>
-    <Button text="Huy phien" onAction="#handleCancel"/>
+    <Button text="Tạo mới" onAction="#handleCreate"/>
+    <Button fx:id="editButton" text="Sửa" onAction="#handleUpdate"/>
+    <Button fx:id="deleteButton" text="Xóa" onAction="#handleDelete"/>
+    <Button fx:id="startButton" text="Bắt đầu" onAction="#handleStart"/>
+    <Button fx:id="finishButton" text="Kết thúc" onAction="#handleFinish"/>
+    <Button fx:id="payButton" text="Thanh toán" onAction="#handlePay"/>
+    <Button fx:id="cancelButton" text="Hủy phiên" onAction="#handleCancel"/>
     </HBox>
     <Label fx:id="messageLabel" wrapText="true"/>
 </VBox>

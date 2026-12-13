@@ -12,10 +12,10 @@
     <padding>
         <Insets top="18" right="18" bottom="18" left="18"/>
     </padding>
-    <Label text="He thong dau gia truc tuyen"/>
-    <TextField fx:id="usernameField" promptText="Ten dang nhap"/>
-    <PasswordField fx:id="passwordField" promptText="Mat khau"/>
-    <Button text="Dang nhap" onAction="#handleLogin"/>
-    <Button text="Dang ky tai khoan moi" onAction="#handleOpenRegister"/>
+    <Label text="Hệ thống đấu giá trực tuyến"/>
+    <TextField fx:id="usernameField" promptText="Tên đăng nhập"/>
+    <PasswordField fx:id="passwordField" promptText="Mật khẩu"/>
+    <Button text="Đăng nhập" onAction="#handleLogin"/>
+    <Button text="Đăng ký tài khoản mới" onAction="#handleOpenRegister"/>
     <Label fx:id="messageLabel" wrapText="true"/>
 </VBox>

@@ -18,7 +18,7 @@ public class BidCommand implements Command<Request.PlaceBid> {
     @Override
     public Serializable execute(Request.PlaceBid request, ClientContext client) throws Exception {
         if (!(client.user() instanceof Bidder bidder)) {
-            throw new AuthenticationException("Chi tai khoan BIDDER moi duoc dat gia");
+            throw new AuthenticationException("Chỉ người mua mới được đặt giá");
         }
         service.placeBid(request.auctionId(), bidder, request.amount());
         return null;
