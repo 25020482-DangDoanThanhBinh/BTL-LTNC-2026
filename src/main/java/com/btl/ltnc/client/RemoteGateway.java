@@ -46,9 +46,10 @@ public class RemoteGateway implements AuctionGateway {
     }
 
     @Override
-    public void updateAuction(String auctionId, String type, ItemSpec spec, double increment)
+    public void updateAuction(String auctionId, String type, ItemSpec spec, double increment, int expectedRevision)
             throws IOException {
-        client.send(new Request.UpdateAuction(auctionId, type, spec, increment));
+        client.send(new Request.UpdateAuction(auctionId, type, spec, increment,
+                expectedRevision));
     }
 
     @Override

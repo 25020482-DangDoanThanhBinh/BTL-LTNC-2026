@@ -21,6 +21,7 @@ public class Auction implements Serializable {
     private final List<Bid> bids = new ArrayList<>();
     private Item item;
     private double bidIncrement;
+    private int revision;
     private AuctionStatus status = AuctionStatus.OPEN;
 
     public Auction(String auctionId, Item item, Seller seller, double bidIncrement, LocalDateTime endTime) {
@@ -41,6 +42,12 @@ public class Auction implements Serializable {
     public synchronized void update(Item newItem, double increment) throws AuctionClosedException {
         requireOpen();
         setDetails(newItem, increment);
+        revision++;
+    }
+
+    /** Tang moi lan san pham duoc sua; dung de phat hien client sua tren ban cu. */
+    public synchronized int getRevision() {
+        return revision;
     }
 
     public synchronized void requireOpen() throws AuctionClosedException {

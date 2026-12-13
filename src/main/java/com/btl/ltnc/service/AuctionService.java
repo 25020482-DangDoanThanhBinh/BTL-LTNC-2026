@@ -5,6 +5,7 @@ import com.btl.ltnc.common.ItemSpec;
 import com.btl.ltnc.common.exception.AuctionClosedException;
 import com.btl.ltnc.common.exception.AuthenticationException;
 import com.btl.ltnc.common.exception.InvalidBidException;
+import com.btl.ltnc.common.exception.StaleDataException;
 import com.btl.ltnc.dao.AuctionDao;
 import com.btl.ltnc.domain.Auction;
 import com.btl.ltnc.domain.Bid;
@@ -101,12 +102,18 @@ public class AuctionService {
         }
     }
 
-    public void updateItem(String auctionId, String type, ItemSpec spec, double increment)
-            throws AuctionClosedException {
+    /** Chi ap dung neu client dang sua dung phien ban hien tai (kiem tra trong cung khoa). */
+    public void updateItem(String auctionId, String type, ItemSpec spec, double increment, int expectedRevision)
+            throws AuctionClosedException, StaleDataException {
         ReentrantLock lock = lockFor(auctionId);
         lock.lock();
         try {
             Auction auction = require(auctionId);
+            auction.requireOpen();
+            if (auction.getRevision() != expectedRevision) {
+                throw new StaleDataException("Phiên đấu giá đã được người khác cập nhật. "
+                        + "Vui lòng tải dữ liệu mới trước khi tiếp tục.");
+            }
             auction.update(ItemCreators.create(type, auction.getItem().getItemId(), spec), increment);
             observers.forEach(o -> o.onAuctionChanged(auction));
         } finally {

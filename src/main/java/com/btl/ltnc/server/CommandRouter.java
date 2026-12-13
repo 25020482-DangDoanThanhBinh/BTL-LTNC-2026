@@ -5,6 +5,7 @@ import com.btl.ltnc.common.Response;
 import com.btl.ltnc.common.exception.AuctionClosedException;
 import com.btl.ltnc.common.exception.AuthenticationException;
 import com.btl.ltnc.common.exception.InvalidBidException;
+import com.btl.ltnc.common.exception.StaleDataException;
 import com.btl.ltnc.server.command.BidCommand;
 import com.btl.ltnc.server.command.ChangeStatusCommand;
 import com.btl.ltnc.server.command.Command;
@@ -52,7 +53,8 @@ public class CommandRouter {
             Response response = new Response(call.id(), null, command.execute(call.request(), client));
             afterSuccess.run();
             return response;
-        } catch (InvalidBidException | AuctionClosedException | AuthenticationException ex) {
+        } catch (InvalidBidException | AuctionClosedException | AuthenticationException
+                | StaleDataException ex) {
             return failure(call, ex.getMessage());
         } catch (NumberFormatException ex) {
             return failure(call, "Giá trị số không hợp lệ");

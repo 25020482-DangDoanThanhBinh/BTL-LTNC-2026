@@ -30,7 +30,8 @@ public sealed interface Request extends Serializable {
     }
 
     /** Sua phien con OPEN. */
-    record UpdateAuction(String auctionId, String type, ItemSpec spec, double increment) implements Request {
+    record UpdateAuction(String auctionId, String type, ItemSpec spec, double increment, int expectedRevision)
+            implements Request {
     }
 
     /** Xoa phien con OPEN. */

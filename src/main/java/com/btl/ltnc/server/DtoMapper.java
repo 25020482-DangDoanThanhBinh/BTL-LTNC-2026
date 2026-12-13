@@ -19,7 +19,7 @@ public final class DtoMapper {
             return new AuctionDto(auction.getAuctionId(), item.getCategory(), item.toSpec(), item.getItemDetails(),
                     item.calculateShippingFee(), auction.getCurrentPrice(), auction.getBidIncrement(),
                     leader == null ? null : leader.getUsername(), auction.getSeller().getUserId(),
-                    auction.getSeller().getUsername(), auction.getStatus(), auction.getEndTime());
+                    auction.getSeller().getUsername(), auction.getStatus(), auction.getEndTime(), auction.getRevision());
         }
     }
 
