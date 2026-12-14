@@ -4,6 +4,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Kiem thu BidHistory: du lieu bieu do gia theo tung phien. */
 public class BidHistoryTest {
     @Test
     void testUnknownAuctionHasNoPoints() {
