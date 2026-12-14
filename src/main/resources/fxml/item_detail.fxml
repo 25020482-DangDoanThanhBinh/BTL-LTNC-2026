@@ -1,38 +1,103 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox spacing="12" prefWidth="460" style="-fx-background-color: white; -fx-padding: 20;"
-      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="controller.ItemDetailController">
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.ItemDetailController"
+            stylesheets="@../css/style.css"
+            styleClass="root-pane"
+            prefWidth="740"
+            prefHeight="540">
+    <top>
+        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="top-bar">
+            <padding>
+                <Insets top="14" right="20" bottom="14" left="20"/>
+            </padding>
+            <VBox spacing="2">
+                <Label fx:id="itemNameLabel" text="Chi tiet san pham" styleClass="header-title"/>
+                <Label fx:id="auctionMetaLabel" text="Ma phien: -" styleClass="header-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="statusBadge" text="-" styleClass="badge"/>
+        </HBox>
+    </top>
 
-    <Label fx:id="titleLabel" text="Chi tiet san pham"
-           style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #0f172a;"/>
-    <Label fx:id="categoryStatusLabel" text="Danh muc | Trang thai"
-           style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #2563eb;"/>
+    <center>
+        <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent;">
+            <VBox spacing="14">
+                <padding>
+                    <Insets top="18" right="20" bottom="18" left="20"/>
+                </padding>
 
-    <Separator/>
+                <HBox spacing="14">
+                    <VBox spacing="6" HBox.hgrow="ALWAYS" styleClass="card">
+                        <Label text="GIA HIEN TAI" styleClass="field-label"/>
+                        <Label fx:id="currentPriceLabel" text="0 VND" styleClass="price-highlight"/>
+                        <Label fx:id="startingPriceLabel" text="Gia khoi diem: -" styleClass="field-label"/>
+                        <Label fx:id="minNextBidLabel" text="Gia dat toi thieu tiep theo: -" styleClass="field-value"/>
+                    </VBox>
 
-    <VBox spacing="8">
-        <Label text="Thong tin chi tiet:" style="-fx-font-weight: bold; -fx-text-fill: #334155;"/>
-        <Label fx:id="detailsLabel" wrapText="true" style="-fx-text-fill: #475569;"/>
+                    <VBox spacing="6" HBox.hgrow="ALWAYS" styleClass="card">
+                        <Label text="THONG TIN PHIEN" styleClass="field-label"/>
+                        <Label fx:id="leaderLabel" text="Nguoi dan dau: -" styleClass="field-value"/>
+                        <Label fx:id="sellerLabel" text="Nguoi ban: -" styleClass="field-label"/>
+                        <Label fx:id="timeWindowLabel" text="Thoi gian: -" styleClass="field-label"/>
+                        <Label fx:id="bidCountLabel" text="So luot dat gia: 0" styleClass="field-label"/>
+                    </VBox>
+                </HBox>
 
-        <Label fx:id="priceLabel" style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #15803d;"/>
-        <Label fx:id="incrementLabel" style="-fx-text-fill: #334155;"/>
-        <Label fx:id="shippingLabel" style="-fx-text-fill: #334155;"/>
-        <Label fx:id="leaderLabel" style="-fx-font-weight: bold; -fx-text-fill: #0f172a;"/>
-    </VBox>
+                <VBox spacing="10" styleClass="card">
+                    <Label text="Thong tin chi tiet san pham" styleClass="section-title"/>
+                    <Separator/>
+                    <GridPane hgap="16" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints prefWidth="170"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Ma san pham:" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <Label fx:id="itemIdLabel" text="-" styleClass="field-value" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-    <Separator/>
+                        <Label text="Danh muc:" styleClass="field-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <Label fx:id="categoryLabel" text="-" styleClass="field-value" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-    <HBox alignment="CENTER_RIGHT">
-        <padding><Insets top="6"/></padding>
-        <Button text="Dong" onAction="#handleClose"
-                style="-fx-background-color: #1e293b; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20; -fx-cursor: hand;"/>
-    </HBox>
-</VBox>
+                        <Label text="Buoc gia:" styleClass="field-label" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <Label fx:id="incrementLabel" text="-" styleClass="field-value" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                        <Label text="Phi van chuyen:" styleClass="field-label" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                        <Label fx:id="shippingFeeLabel" text="-" styleClass="field-value" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                    </GridPane>
+
+                    <VBox fx:id="specificAttrsBox" spacing="6">
+                        <Label text="Thuoc tinh theo danh muc" styleClass="section-title"/>
+                    </VBox>
+                </VBox>
+
+                <VBox spacing="8" styleClass="card">
+                    <Label text="Mo ta san pham" styleClass="section-title"/>
+                    <Separator/>
+                    <Label fx:id="summaryLabel" text="-" wrapText="true" styleClass="field-value"/>
+                    <Label fx:id="descriptionLabel" text="-" wrapText="true" styleClass="field-label"/>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+
+    <bottom>
+        <HBox spacing="10" alignment="CENTER_RIGHT" styleClass="bottom-bar">
+            <padding>
+                <Insets top="12" right="20" bottom="12" left="20"/>
+            </padding>
+            <Button text="Dong" onAction="#handleClose" styleClass="primary-btn"/>
+        </HBox>
+    </bottom>
+</BorderPane>
