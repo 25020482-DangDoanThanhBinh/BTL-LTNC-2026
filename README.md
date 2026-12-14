@@ -1,5 +1,7 @@
 # BTL-LTNC-2026
 
+[![Java CI with Maven](https://github.com/25020482-DangDoanThanhBinh/BTL-LTNC-2026/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/25020482-DangDoanThanhBinh/BTL-LTNC-2026/actions/workflows/ci.yml)
+
 Hệ thống đấu giá trực tuyến (Client–Server, Java 21, JavaFX), Lập trình Nâng cao, Nhóm 3.
 
 ## Mô tả bài toán
@@ -27,7 +29,7 @@ Nhiều người đặt giá cùng lúc vẫn cho kết quả đúng nhờ khóa
 .
 ├── pom.xml                      # Maven: phụ thuộc, JaCoCo, Checkstyle, exec/javafx plugin
 ├── config/checkstyle.xml        # Quy ước code
-├── .github/workflows/ci.yml     # CI: Checkstyle rồi mvn clean verify
+├── .github/workflows/ci.yml     # CI: mvn clean verify (Checkstyle, test, JaCoCo)
 ├── docs/KIEM_THU.md             # Bảng kiểm thử tay theo vai trò và kịch bản E1–E10
 ├── docs/anh/                    # Ảnh chụp màn hình
 ├── docs/TRINH_BAY.md            # Khung slide, câu hỏi vấn đáp, kịch bản demo
@@ -177,7 +179,9 @@ trên giao diện ghi riêng trong [docs/KIEM_THU.md](docs/KIEM_THU.md).
 ## Test
 
 `mvn clean verify` chạy JUnit và JaCoCo (ngưỡng 60% dòng). Coverage **không tính** gói `ui`, nên con số 60% chỉ áp dụng cho lõi nghiệp vụ và mạng, không phải toàn bộ source. Muốn đo toàn bộ cần thêm test cho giao diện.
-Báo cáo nằm ở `target/site/jacoco/index.html`. `mvn checkstyle:check` kiểm tra quy ước code.
+Báo cáo nằm ở `target/site/jacoco/index.html`. Trên GitHub, mỗi lần CI chạy đều lưu báo cáo này 14 ngày: mở tab
+Actions, chọn lần chạy, tải `jacoco-report` ở mục Artifacts. Checkstyle chạy tự động ở phase `validate` (cả `src/main`
+và `src/test`), nên `mvn verify` sẽ báo lỗi nếu sai quy ước code.
 
 ## Kiểm thử tay và ảnh chụp
 
