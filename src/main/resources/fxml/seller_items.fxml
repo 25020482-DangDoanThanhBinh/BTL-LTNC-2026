@@ -6,7 +6,7 @@
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TableColumn?>
@@ -16,7 +16,7 @@
     <padding>
         <Insets top="18" right="18" bottom="18" left="18"/>
     </padding>
-    <TableView fx:id="table" VBox.vgrow="ALWAYS">
+    <TableView fx:id="table" prefHeight="200" minHeight="120" VBox.vgrow="ALWAYS">
         <columns>
             <TableColumn fx:id="idColumn" text="Mã phiên" prefWidth="90"/>
             <TableColumn fx:id="nameColumn" text="Sản phẩm" prefWidth="260"/>
@@ -42,8 +42,8 @@
         <Label fx:id="attr2Label" text="" minWidth="130" GridPane.rowIndex="3" GridPane.columnIndex="2"/>
         <TextField fx:id="attr2Field" promptText="" prefWidth="260" GridPane.rowIndex="3" GridPane.columnIndex="3"/>
     </GridPane>
-    <Label fx:id="feeLabel" wrapText="true"/>
-    <HBox spacing="8">
+    <Label fx:id="feeLabel" wrapText="true" minHeight="-Infinity"/>
+    <FlowPane hgap="8" vgap="8" minHeight="-Infinity">
         <Button fx:id="createButton" text="Tạo mới" onAction="#handleCreate"/>
         <Button fx:id="editButton" text="Sửa" onAction="#handleUpdate"/>
         <Button fx:id="deleteButton" text="Xóa" onAction="#handleDelete"/>
@@ -53,7 +53,7 @@
         <Button fx:id="cancelButton" text="Hủy phiên" onAction="#handleCancel"/>
         <Button fx:id="clearButton" text="Làm mới biểu mẫu" onAction="#handleClear"/>
         <Button fx:id="refreshButton" text="Tải dữ liệu mới" onAction="#handleRefreshForm"/>
-    </HBox>
-    <Label fx:id="reasonLabel" wrapText="true"/>
-    <Label fx:id="messageLabel" wrapText="true"/>
+    </FlowPane>
+    <Label fx:id="reasonLabel" wrapText="true" minHeight="-Infinity"/>
+    <Label fx:id="messageLabel" wrapText="true" minHeight="-Infinity"/>
 </VBox>
