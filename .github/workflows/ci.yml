@@ -23,7 +23,5 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: 'maven'
-      - name: Run Checkstyle
-        run: mvn -B checkstyle:check
-      - name: Test and coverage
+      - name: Checkstyle, test and coverage
         run: mvn -B clean verify
