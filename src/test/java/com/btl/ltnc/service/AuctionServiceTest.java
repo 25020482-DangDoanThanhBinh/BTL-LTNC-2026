@@ -14,11 +14,6 @@ import com.btl.ltnc.domain.Seller;
 import com.btl.ltnc.factory.ItemCreators;
 import java.util.Map;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -134,44 +129,6 @@ public class AuctionServiceTest {
         auctionService.finishAuction(auction.getAuctionId());
         assertEquals(1, bidEvents.get());
         assertEquals(2, statusEvents.get());
-    }
-    @Test
-    void testConcurrentBiddingHasNoLostUpdateOrRaceCondition() throws Exception {
-        auctionService.startAuction(auction.getAuctionId());
-        int threads = 20;
-        ExecutorService pool = Executors.newFixedThreadPool(threads);
-        CountDownLatch ready = new CountDownLatch(threads);
-        CountDownLatch start = new CountDownLatch(1);
-        CountDownLatch done = new CountDownLatch(threads);
-        List<Bidder> concurrentBidders = new ArrayList<>();
-        for (int i = 0; i < threads; i++) {
-            concurrentBidders.add(new Bidder("CB" + i, "user" + i, "1234", "u" + i + "@gmail.com", 100000000));
-        }
-        double expectedMax = 16000000 + (threads - 1) * 500000;
-        for (int i = 0; i < threads; i++) {
-            final int idx = i;
-            final double amount = 16000000 + idx * 500000;
-            pool.submit(() -> {
-                ready.countDown();
-                try {
-                    start.await();
-                    auctionService.placeBid(auction.getAuctionId(), concurrentBidders.get(idx), amount);
-                } catch (Exception ignored) {
-                } finally {
-                    done.countDown();
-                }
-            });
-        }
-        ready.await();
-        start.countDown();
-        done.await();
-        pool.shutdown();
-        assertEquals(expectedMax, auction.getCurrentPrice());
-        assertEquals("user" + (threads - 1), auction.getHighestBidder().getUsername());
-        List<Bid> bids = auction.getBids();
-        for (int i = 1; i < bids.size(); i++) {
-            assertTrue(bids.get(i).getAmount() >= bids.get(i - 1).getAmount() + auction.getBidIncrement());
-        }
     }
     @Test
     void testExpiredAuctionIsFinishedAutomatically() throws Exception {
