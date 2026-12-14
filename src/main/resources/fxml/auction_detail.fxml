@@ -12,14 +12,15 @@
         <Insets top="18" right="18" bottom="18" left="18"/>
     </padding>
     <Label fx:id="titleLabel" wrapText="true" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-    <Label fx:id="infoLabel" wrapText="true"/>
+    <Label fx:id="infoLabel" wrapText="true" minHeight="-Infinity"/>
     <Label fx:id="countdownLabel" style="-fx-font-weight: bold;"/>
     <Label text="Số tiền đặt giá (VND)"/>
     <TextField fx:id="amountField" promptText="vd: 30.500.000"/>
-    <Label fx:id="priceNoteLabel" wrapText="true"/>
+    <Label fx:id="priceNoteLabel" wrapText="true" minHeight="-Infinity"/>
     <Button fx:id="bidButton" text="Đặt giá" onAction="#handleBid"/>
-    <Label fx:id="hintLabel" wrapText="true" style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
-    <Label fx:id="messageLabel" wrapText="true"/>
-    <Label text="Cập nhật trực tiếp của phiên này (từ lúc bạn đăng nhập)" wrapText="true"/>
+    <Label fx:id="hintLabel" wrapText="true" minHeight="-Infinity" style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
+    <Label fx:id="messageLabel" wrapText="true" minHeight="-Infinity"/>
+    <Label text="Cập nhật trực tiếp của phiên này (từ lúc bạn đăng nhập)" wrapText="true"
+        minHeight="-Infinity"/>
     <TextArea fx:id="logArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
 </VBox>

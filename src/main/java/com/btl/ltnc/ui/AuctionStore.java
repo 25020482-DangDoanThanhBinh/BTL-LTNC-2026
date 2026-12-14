@@ -14,6 +14,7 @@ import javafx.collections.ObservableList;
 public class AuctionStore {
     private final ObservableList<AuctionDto> auctions = FXCollections.observableArrayList();
     private final ObservableList<LogEntry> log = FXCollections.observableArrayList();
+    private final BidHistory history = new BidHistory();
 
     private static final int LOG_LIMIT = 200; // moi phien
     private final BooleanProperty offline = new SimpleBooleanProperty();
@@ -28,6 +29,7 @@ public class AuctionStore {
     public void finishLoad(List<AuctionDto> loaded) {
         if (loaded != null) {
             auctions.setAll(loaded);
+            loaded.forEach(a -> history.baseline(a.id(), a.currentPrice()));
         }
         loading = false;
         buffered.forEach(this::apply);
@@ -55,6 +57,10 @@ public class AuctionStore {
         return log;
     }
 
+    public BidHistory history() {
+        return history;
+    }
+
     public void receive(Event event) {
         Platform.runLater(() -> {
             if (loading) {
@@ -69,6 +75,7 @@ public class AuctionStore {
         if (event instanceof Event.BidPlaced bid) {
             int i = indexOf(bid.auctionId());
             if (i >= 0 && bid.amount() > auctions.get(i).currentPrice()) {
+                history.add(bid.auctionId(), bid.amount());
                 auctions.set(i, auctions.get(i).withBid(bid.bidder(), bid.amount()));
             }
             addLog(bid.auctionId(), bid.bidder() + " đặt " + Formatters.money(bid.amount()));
@@ -79,6 +86,7 @@ public class AuctionStore {
                 auctions.set(i, auction);
             } else {
                 auctions.add(auction);
+                history.baseline(auction.id(), auction.currentPrice());
             }
             addLog(auction.id(), "Trạng thái phiên: " + Formatters.status(auction.status()));
         } else if (event instanceof Event.AuctionDeleted deleted) {
@@ -86,6 +94,7 @@ public class AuctionStore {
             if (i >= 0) {
                 auctions.remove(i);
             }
+            history.remove(deleted.auctionId());
             addLog(deleted.auctionId(), "Phiên đã bị xóa");
         }
     }

@@ -9,6 +9,8 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
 
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
     fx:controller="com.btl.ltnc.ui.controller.AuctionListController" >
@@ -23,7 +25,8 @@
         </HBox>
     </top>
     <center>
-        <TableView fx:id="table">
+        <VBox>
+        <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <columns>
             <TableColumn fx:id="idColumn" text="Mã phiên" prefWidth="90"/>
             <TableColumn fx:id="nameColumn" text="Sản phẩm" prefWidth="220"/>
@@ -31,6 +34,15 @@
             <TableColumn fx:id="statusColumn" text="Trạng thái" prefWidth="110"/>
         </columns>
         </TableView>
+        <LineChart fx:id="priceChart" legendVisible="false" prefHeight="210" minHeight="210" maxHeight="210">
+            <xAxis>
+                <NumberAxis fx:id="xAxis" label="Số lần đặt giá (từ lúc bạn đăng nhập; 0 = giá lúc bắt đầu theo dõi)"/>
+            </xAxis>
+            <yAxis>
+                <NumberAxis fx:id="yAxis" label="Giá (VND)" forceZeroInRange="false"/>
+            </yAxis>
+        </LineChart>
+        </VBox>
     </center>
     <right>
         <fx:include fx:id="detail" source="auction_detail.fxml"/>

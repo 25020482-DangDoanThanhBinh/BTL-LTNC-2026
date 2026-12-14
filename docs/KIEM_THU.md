@@ -11,6 +11,7 @@ Chạy 1 server và 3 client. Cột **Test tự động** chỉ kiểm phần se
 | Người mua | Chọn phiên đang diễn ra, đặt giá | Báo xanh, có đếm ngược, lịch sử tự cuộn | |
 | Người mua | Đặt giá thấp hơn mức tối thiểu | Báo đỏ, nêu giá tối thiểu | |
 | Người mua | Đang gõ số khác thì client khác đặt giá | Số đang gõ được giữ, có dòng báo giá mới | |
+| Người mua | Xem biểu đồ giá khi client khác đặt giá liên tiếp; đổi sang phiên khác; bỏ chọn | Có thêm điểm mỗi lần đặt giá; đổi phiên thì biểu đồ đổi theo; bỏ chọn thì trống | |
 | Người bán | Tạo cả 3 loại sản phẩm | Nhãn thuộc tính đổi theo loại; dòng mới được chọn | |
 | Người bán | Sửa, bắt đầu, kết thúc, thanh toán, hủy, xóa | Nút mờ có lý do; Xóa và Hủy có hỏi lại | |
 | Người bán | Đang gõ form thì có người đặt giá | Form không bị ghi đè | |

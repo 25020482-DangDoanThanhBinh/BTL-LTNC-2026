@@ -9,13 +9,19 @@ import com.btl.ltnc.ui.Async;
 import com.btl.ltnc.ui.Formatters;
 import com.btl.ltnc.ui.Notice;
 import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
 import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.util.StringConverter;
 
 /** Danh sach phien; khung chi tiet nhung tu auction_detail.fxml. */
 public class AuctionListController {
@@ -40,7 +46,14 @@ public class AuctionListController {
     @FXML
     private TableColumn<AuctionDto, String> statusColumn;
     @FXML
+    private LineChart<Number, Number> priceChart;
+    @FXML
+    private NumberAxis xAxis;
+    @FXML
+    private NumberAxis yAxis;
+    @FXML
     private AuctionDetailController detailController;
+    private final XYChart.Series<Number, Number> series = new XYChart.Series<>();
     private String selectedId;
     private boolean updating;
     private boolean autoSelected;
@@ -54,18 +67,19 @@ public class AuctionListController {
         show(itemsButton, !"BIDDER".equals(user.role()));
         show(usersButton, "ADMIN".equals(user.role()));
         AuctionTables.columns(idColumn, nameColumn, priceColumn, statusColumn);
+        setUpChart();
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) -> {
             if (updating) {
                 return;
             }
             if (selected == null) {
                 selectedId = null;
-                detailController.show(null);
+                showDetail(null);
                 return;
             }
             autoSelected = true;
             selectedId = selected.id();
-            detailController.show(selected);
+            showDetail(selected);
         });
         App.store().auctions().addListener((ListChangeListener<AuctionDto>) change -> {
             updating = true;
@@ -112,10 +126,56 @@ public class AuctionListController {
         }
         if (i >= 0) {
             table.getSelectionModel().select(i);
-            detailController.show(App.store().auctions().get(i));
+            showDetail(App.store().auctions().get(i));
         } else {
-            detailController.show(null);
+            showDetail(null);
         }
+    }
+
+    private void showDetail(AuctionDto auction) {
+        detailController.show(auction);
+        drawChart(auction);
+    }
+
+    private void setUpChart() {
+        priceChart.getData().add(series);
+        priceChart.setAnimated(false);
+        xAxis.setAutoRanging(false);
+        xAxis.setMinorTickVisible(false);
+        yAxis.setTickLabelFormatter(new StringConverter<>() {
+            @Override
+            public String toString(Number value) {
+                double v = value.doubleValue();
+                return v >= 1_000_000 ? String.format(Locale.forLanguageTag("vi-VN"), "%.1f tr", v / 1_000_000)
+                        : Formatters.amount(v);
+            }
+
+            @Override
+            public Number fromString(String text) {
+                return 0;
+            }
+        });
+        drawChart(null);
+    }
+
+    /** Ve gia sau moi lan dat gia (diem 0 la gia luc ban bat dau theo doi). Chi dung du lieu client da nhan. */
+    private void drawChart(AuctionDto auction) {
+        series.getData().clear();
+        if (auction == null) {
+            priceChart.setTitle("Chọn một phiên để xem biểu đồ giá");
+            return;
+        }
+        priceChart.setTitle("Giá của " + auction.id() + " theo từng lần đặt giá");
+        List<Double> prices = App.store().history().prices(auction.id());
+        if (prices.isEmpty()) {
+            prices = List.of(auction.currentPrice());
+        }
+        for (int i = 0; i < prices.size(); i++) {
+            series.getData().add(new XYChart.Data<>(i, prices.get(i)));
+        }
+        xAxis.setLowerBound(0);
+        xAxis.setUpperBound(Math.max(1, prices.size() - 1));
+        xAxis.setTickUnit(Math.max(1, Math.ceil((prices.size() - 1) / 10.0)));
     }
 
     private static void show(Button button, boolean visible) {

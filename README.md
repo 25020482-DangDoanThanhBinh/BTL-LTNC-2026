@@ -2,6 +2,55 @@
 
 Hệ thống đấu giá trực tuyến (Client–Server, Java 21, JavaFX), Lập trình Nâng cao, Nhóm 3.
 
+## Mô tả bài toán
+
+Hệ thống cho phép nhiều người cùng tham gia đấu giá trực tuyến trên một máy chủ. Có ba vai trò: **Người mua**
+(Bidder) xem phiên và đặt giá, **Người bán** (Seller) tạo và quản lý sản phẩm đấu giá, **Quản trị** (Admin) quản lý
+mọi phiên và khóa hoặc mở khóa tài khoản. Giá mới được máy chủ kiểm tra rồi gửi ngay cho mọi client đang kết nối.
+Nhiều người đặt giá cùng lúc vẫn cho kết quả đúng nhờ khóa riêng cho từng phiên, và phiên hết giờ được máy chủ tự
+đóng để xác định người thắng.
+
+## Công nghệ và môi trường
+
+| Thành phần | Yêu cầu |
+|---|---|
+| Ngôn ngữ | Java, JDK 21 |
+| Giao diện | JavaFX 21 (FXML) |
+| Xây dựng | Maven 3.9 trở lên |
+| Kiểm thử | JUnit 5, JaCoCo (ngưỡng 60% dòng) |
+| Quy ước code | Checkstyle (`config/checkstyle.xml`) |
+| CI | GitHub Actions (`.github/workflows/ci.yml`) |
+| Hệ điều hành đã thử | *(nhóm điền: ví dụ Windows 11, Ubuntu 24.04)* |
+
+## Cấu trúc thư mục
+
+```text
+.
+├── pom.xml                      # Maven: phụ thuộc, JaCoCo, Checkstyle, exec/javafx plugin
+├── config/checkstyle.xml        # Quy ước code
+├── .github/workflows/ci.yml     # CI: Checkstyle rồi mvn clean verify
+├── docs/KIEM_THU.md             # Bảng kiểm thử tay theo vai trò và kịch bản E1–E10
+├── docs/anh/                    # Ảnh chụp màn hình
+├── docs/TRINH_BAY.md            # Khung slide, câu hỏi vấn đáp, kịch bản demo
+└── src
+    ├── main
+    │   ├── java/com/btl/ltnc
+    │   │   ├── domain/          # User (Bidder, Seller, Admin), Item (Electronics, Art, Vehicle), Auction, Bid
+    │   │   ├── factory/         # Factory Method tạo Item theo loại (ItemCreator và 3 creator)
+    │   │   ├── service/         # AuctionService (khóa, luật đặt giá), AuctionScheduler, AuthService, Observer
+    │   │   ├── dao/             # Lưu trữ trong bộ nhớ: AuctionDao, UserDao
+    │   │   ├── storage/         # Ghi và đọc file dữ liệu (Serialization) có bộ lọc deserialization
+    │   │   ├── server/          # Socket server: AuctionServer, ClientHandler, CommandRouter, Persistence
+    │   │   │   └── command/     # Mỗi lệnh của client là một Command (đặt giá, tạo, sửa, xóa, đổi trạng thái)
+    │   │   ├── common/          # Dùng chung hai phía: Request, Response, Event, DTO, WireGuard
+    │   │   │   └── exception/   # InvalidBid, AuctionClosed, Authentication, StaleData, RequestFailed
+    │   │   ├── client/          # Session (Singleton), AuctionGateway, RemoteGateway, AuctionClient (socket)
+    │   │   └── ui/              # JavaFX: App, AuctionStore (model client), BidHistory (dữ liệu biểu đồ), Async
+    │   │       └── controller/  # Controller của 6 màn hình
+    │   └── resources/fxml/      # 6 màn hình: login, register, auction_list, auction_detail, seller_items, admin_users
+    └── test/java/com/btl/ltnc   # 76 ca JUnit (server, service, domain, factory, storage, client, ui không cần JavaFX)
+```
+
 ## Phạm vi
 
 Bản này làm đến hết tuần 12. Các màn hình: đăng nhập, đăng ký, danh sách phiên, chi tiết và đặt giá, quản lý sản phẩm (Seller/Admin), quản lý người dùng (Admin).
@@ -15,7 +64,15 @@ Thao tác mạng từ GUI chạy ở luồng nền (`ui/Async`). Mỗi phiên c�
 
 ## Chạy
 
-Cần JDK 21 và Maven. Chạy server trước, giao diện bắt buộc phải có server.
+Cần JDK 21 và Maven. **Thứ tự bắt buộc: chạy server trước, rồi mới chạy client**; giao diện không dùng được
+nếu chưa có server.
+
+1. Cài JDK 21 và Maven, kiểm tra bằng `java -version` và `mvn -version`.
+2. Tải mã nguồn và vào thư mục dự án.
+3. (Tùy chọn) Kiểm tra toàn bộ: `mvn clean verify` (test và kiểm tra coverage).
+4. Terminal thứ nhất, khởi động **server** (cổng 8888): `mvn compile exec:java`. Để cửa sổ này chạy.
+5. Terminal thứ hai, khởi động **client**: `mvn javafx:run`. Muốn thêm client, mở thêm terminal và chạy lại lệnh này.
+6. Đăng nhập bằng tài khoản mẫu bên dưới (mật khẩu `1234`).
 
 ```bash
 mvn clean verify          # test + kiểm tra coverage
@@ -88,6 +145,40 @@ stateDiagram-v2
 - **Admin:** quản lý mọi phiên (không tạo mới); khóa và mở khóa tài khoản, trừ tài khoản quản trị.
 - Một tài khoản **được phép** đăng nhập ở nhiều nơi cùng lúc; luật đặt giá vẫn được kiểm ở server.
 - Ô số tiền tự cập nhật theo giá tối thiểu mới, trừ khi bạn đang gõ số khác.
+- Dưới bảng phiên có biểu đồ giá của phiên đang chọn, thêm điểm mới mỗi khi có người đặt giá.
+
+## Chức năng đã hoàn thành
+
+Dấu tích nghĩa là có cài đặt trong mã và có test tự động tương ứng ở tầng không cần giao diện. Kết quả bấm thử
+trên giao diện ghi riêng trong [docs/KIEM_THU.md](docs/KIEM_THU.md).
+
+**Bắt buộc**
+
+- [x] Lớp và cây kế thừa: `User` → `Bidder`/`Seller`/`Admin`; `Item` → `Electronics`/`Art`/`Vehicle`; `Auction`, `Bid`
+- [x] OOP: đóng gói, kế thừa, đa hình, trừu tượng (gói `domain`, `factory`)
+- [x] Design pattern: Singleton (`Session`), Factory Method (`ItemCreator`), Observer (`AuctionObserver`), Command
+- [x] Quản lý người dùng (3 vai trò, đăng ký, khóa và mở khóa) và sản phẩm (tạo, sửa, xóa, đổi trạng thái)
+- [x] Đấu giá: đặt giá hợp lệ, cập nhật trực tiếp, tự đóng phiên hết giờ (`AuctionScheduler`), xác định người thắng
+- [x] Lỗi và ngoại lệ: `InvalidBidException`, `AuctionClosedException`, `AuthenticationException`, `StaleDataException`
+- [x] Đấu giá đồng thời: `ReentrantLock` riêng từng phiên, kiểm tra `revision` và `expectedStatus` trong khóa
+- [x] Realtime: Observer đẩy sự kiện qua socket tới `AuctionStore` của mọi client
+- [x] Kiến trúc Client–Server nhiều client đồng thời (Java Socket)
+- [x] MVC: FXML + Controller + `AuctionGateway` + DAO
+- [x] Maven và quy ước code (Checkstyle)
+- [x] Unit test JUnit (76 ca) và JaCoCo ngưỡng 60% cho phần lõi
+- [x] CI/CD: GitHub Actions chạy Checkstyle và `mvn clean verify`
+- [x] Lưu dữ liệu bằng Serialization, khởi động lại server vẫn còn phiên và giá
+
+**Tùy chọn (chưa làm)**
+
+- [x] Biểu đồ giá realtime (`LineChart` dưới bảng phiên, chỉ ở client, vẽ từ lúc đăng nhập)
+- [ ] Auto-Bidding
+- [ ] Anti-sniping
+
+## Video demo
+
+*Chưa có.* Nhóm quay 3–5 phút theo mục "Kịch bản demo" bên dưới, đưa lên YouTube (không công khai cũng được) hoặc
+Google Drive, mở quyền xem cho người có link rồi dán link vào đây: `TODO: dán link video`.
 
 ## Test
 
@@ -97,7 +188,14 @@ Báo cáo nằm ở `target/site/jacoco/index.html`. `mvn checkstyle:check` ki�
 ## Kiểm thử tay và ảnh chụp
 
 Bảng kiểm theo vai trò và kịch bản E1–E10 nằm ở [docs/KIEM_THU.md](docs/KIEM_THU.md).
-Ảnh chụp màn hình chưa có; nhóm chụp khi bấm thử và lưu vào `docs/anh/`.
+Ảnh chụp trong [docs/anh](docs/anh) được chụp tự động từ chương trình đang chạy trên màn hình ảo Linux, nên font và
+khung cửa sổ khác Windows. Nhóm có thể thay bằng ảnh chụp trên máy của mình khi bấm thử.
+
+| | |
+|---|---|
+| ![Đăng nhập](docs/anh/01_dang_nhap.png) | ![Đăng ký](docs/anh/02_dang_ky.png) |
+| ![Danh sách và biểu đồ giá](docs/anh/03_danh_sach_bieu_do_gia.png) | ![Quản lý sản phẩm](docs/anh/04_quan_ly_san_pham.png) |
+| ![Quản lý người dùng](docs/anh/05_quan_ly_nguoi_dung.png) | |
 
 ## Kịch bản demo
 
@@ -125,7 +223,8 @@ Phiên tạo từ giao diện tính thời lượng theo giờ; việc tự đó
 - Nếu máy chủ không phản hồi trong 5 giây với một lệnh ghi (tạo, sửa, xóa, đặt giá...), client đóng kết nối để người
   dùng không bấm gửi lại và làm trùng thao tác; cần đăng nhập lại và kiểm tra danh sách. Lệnh chỉ đọc thì được thử lại.
 - Server lưu file mỗi 2 giây, nên nếu bị tắt đột ngột có thể mất thay đổi vài giây cuối.
-- Chưa làm Auto-bidding, Anti-sniping, biểu đồ giá (phần tùy chọn).
+- Chưa làm Auto-bidding và Anti-sniping (phần tùy chọn). Biểu đồ giá chỉ vẽ từ lúc đăng nhập (điểm 0 là giá lúc
+  bắt đầu theo dõi), không có lịch sử trước đó vì server chưa có lệnh trả danh sách giá đã đặt.
 - Đếm ngược tính theo đồng hồ máy client; server mới là nơi quyết định phiên đã hết giờ.
 - Menu chuột phải trong ô nhập do JavaFX cung cấp nên có thể hiện tiếng Anh.
 - Tiền dùng kiểu `double` (đủ cho phạm vi môn học); nếu làm thật nên dùng `long` hoặc `BigDecimal`.
