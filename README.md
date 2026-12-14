@@ -20,7 +20,6 @@ Nhiều người đặt giá cùng lúc vẫn cho kết quả đúng nhờ khóa
 | Kiểm thử | JUnit 5, JaCoCo (ngưỡng 60% dòng) |
 | Quy ước code | Checkstyle (`config/checkstyle.xml`) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`) |
-| Hệ điều hành đã thử | *(nhóm điền: ví dụ Windows 11, Ubuntu 24.04)* |
 
 ## Cấu trúc thư mục
 
@@ -53,7 +52,7 @@ Nhiều người đặt giá cùng lúc vẫn cho kết quả đúng nhờ khóa
 
 ## Phạm vi
 
-Bản này làm đến hết tuần 12. Các màn hình: đăng nhập, đăng ký, danh sách phiên, chi tiết và đặt giá, quản lý sản phẩm (Seller/Admin), quản lý người dùng (Admin).
+Đã làm các chức năng bắt buộc và biểu đồ giá realtime (vẽ từ lúc client đăng nhập); Auto-Bidding và Anti-sniping chưa làm. Các màn hình: đăng nhập, đăng ký, danh sách phiên, chi tiết và đặt giá, quản lý sản phẩm (Seller/Admin), quản lý người dùng (Admin).
 
 ## Kiến trúc
 
@@ -169,16 +168,11 @@ trên giao diện ghi riêng trong [docs/KIEM_THU.md](docs/KIEM_THU.md).
 - [x] CI/CD: GitHub Actions chạy Checkstyle và `mvn clean verify`
 - [x] Lưu dữ liệu bằng Serialization, khởi động lại server vẫn còn phiên và giá
 
-**Tùy chọn (chưa làm)**
+**Tùy chọn**
 
 - [x] Biểu đồ giá realtime (`LineChart` dưới bảng phiên, chỉ ở client, vẽ từ lúc đăng nhập)
 - [ ] Auto-Bidding
 - [ ] Anti-sniping
-
-## Video demo
-
-*Chưa có.* Nhóm quay 3–5 phút theo mục "Kịch bản demo" bên dưới, đưa lên YouTube (không công khai cũng được) hoặc
-Google Drive, mở quyền xem cho người có link rồi dán link vào đây: `TODO: dán link video`.
 
 ## Test
 

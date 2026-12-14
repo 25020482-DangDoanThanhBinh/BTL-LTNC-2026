@@ -30,4 +30,4 @@ không đọc thuộc. Nếu thầy hỏi về phần đã dùng trợ lý lập
 4. Seller bấm "Kết thúc"; màn hình chi tiết hiện người thắng.
 5. Tắt server, chạy lại, đăng nhập lại: phiên và giá vẫn còn.
 
-Trước buổi demo: mở sẵn server và 3 client đã đăng nhập, bật `chcp 65001` ở console Windows, có video dự phòng.
+Trước buổi demo: mở sẵn server và 3 client đã đăng nhập, bật `chcp 65001` ở console Windows, nên quay sẵn một video dự phòng.
