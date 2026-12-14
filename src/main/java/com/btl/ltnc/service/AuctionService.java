@@ -152,6 +152,7 @@ public class AuctionService {
             auction.requireOpen();
             requireRevision(auction, expectedRevision);
             dao.delete(auctionId);
+            locks.remove(auctionId); // luong dang cho khoa cu se thay phien khong con
             observers.forEach(o -> o.onAuctionDeleted(auctionId));
         } finally {
             lock.unlock();
@@ -193,6 +194,9 @@ public class AuctionService {
     }
 
     private ReentrantLock lockFor(String auctionId) {
+        if (dao.findById(auctionId) == null) {
+            return new ReentrantLock(); // ma khong ton tai: khong luu vao map, require() se bao loi
+        }
         return locks.computeIfAbsent(auctionId, k -> new ReentrantLock(true));
     }
 }

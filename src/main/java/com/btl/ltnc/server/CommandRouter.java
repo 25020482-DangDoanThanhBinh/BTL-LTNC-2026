@@ -22,9 +22,14 @@ import com.btl.ltnc.service.AuthService;
 import com.btl.ltnc.service.UserService;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /** Chuyen moi lenh toi Command tuong ung. */
 public class CommandRouter {
+    /** Lenh chi doc: xong khong can ghi lai file. */
+    private static final Set<Class<? extends Request>> READ_ONLY =
+            Set.of(Request.Login.class, Request.ListAuctions.class, Request.ListUsers.class);
+
     private final Map<Class<? extends Request>, Command<?>> commands = new HashMap<>();
     private final Runnable afterSuccess;
 
@@ -51,7 +56,9 @@ public class CommandRouter {
         try {
             Command<Request> command = (Command<Request>) commands.get(call.request().getClass());
             Response response = new Response(call.id(), null, command.execute(call.request(), client));
-            afterSuccess.run();
+            if (!READ_ONLY.contains(call.request().getClass())) {
+                afterSuccess.run();
+            }
             return response;
         } catch (InvalidBidException | AuctionClosedException | AuthenticationException
                 | StaleDataException ex) {
