@@ -9,6 +9,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.net.Socket;
+import java.net.SocketException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
@@ -64,10 +65,15 @@ public class WireGuardTest {
         server.startAsync();
         try (Socket attacker = new Socket("localhost", server.getLocalPort())) {
             attacker.setSoTimeout(5000);
-            ObjectOutputStream out = new ObjectOutputStream(attacker.getOutputStream());
-            out.writeObject(new HashMap<String, String>());
-            out.flush();
-            attacker.getInputStream().readAllBytes(); // tra ve khi server dong ket noi
+            try {
+                ObjectOutputStream out = new ObjectOutputStream(attacker.getOutputStream());
+                out.writeObject(new HashMap<String, String>());
+                out.flush();
+                attacker.getInputStream().readAllBytes(); // tra ve khi server dong ket noi
+            } catch (SocketException ignored) {
+                // server tu choi ngay khi thay ten lop va dong ket noi, co the truoc khi gui xong:
+                // "Broken pipe" hoac "Connection reset" cung la da bi ngat. Qua han 5 giay van la loi.
+            }
             try (Socket next = new Socket("localhost", server.getLocalPort())) {
                 assertTrue(next.isConnected());
             }
