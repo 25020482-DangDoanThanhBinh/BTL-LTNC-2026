@@ -16,7 +16,7 @@ không đọc thuộc. Nếu thầy hỏi về phần đã dùng trợ lý lập
 | Mỗi pattern dùng ở đâu và vì sao? | `Session`, `ItemCreator`, `AuctionObserver`, `server.command` |
 | Phiên hết giờ thì ai đóng? | `AuctionScheduler` (server quyết định, client chỉ đếm ngược) |
 | Dữ liệu lưu thế nào, hỏng file thì sao? | `DataStorage`, `Snapshot`, bộ lọc deserialization, đổi tên `.bak` |
-| Vì sao coverage không tính giao diện? | `pom.xml` loại gói `ui`; nói thẳng như README |
+| Vì sao coverage không tính controller? | `pom.xml` chỉ loại lớp cần JavaFX toolkit (controller, `App`, `AuctionStore`...); `Hints`, `Formatters`, `BidHistory` vẫn được tính |
 | Mật khẩu có an toàn không? | Băm PBKDF2 có salt; nhưng truyền chữ thường vì chưa có TLS |
 | Biểu đồ giá lấy dữ liệu ở đâu? | `BidHistory` trong `AuctionStore`, chỉ từ sự kiện client đã nhận (từ lúc đăng nhập); không đổi server |
 | Vì sao không làm Auto-bidding, Anti-sniping? | Phần tùy chọn; chúng đụng trực tiếp vào khóa đồng thời và hẹn giờ, nên không làm khi chưa kiểm chứng kịp |
