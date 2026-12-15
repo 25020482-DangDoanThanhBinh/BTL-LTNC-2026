@@ -15,7 +15,8 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
-public class RegisterController {
+/** Controller xu ly man hinh dang ky tai khoan. */
+RegisterController {
     @FXML
     private TextField usernameField;
     @FXML
