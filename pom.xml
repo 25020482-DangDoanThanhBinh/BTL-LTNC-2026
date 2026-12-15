@@ -109,8 +109,15 @@
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <version>0.8.12</version>
                 <configuration>
+                    <!-- Chi loai lop can JavaFX toolkit (cua so, Platform.runLater): CI khong co man hinh.
+                         Hints, LogEntry, BidHistory, Formatters la Java thuan nen van duoc tinh. -->
                     <excludes>
-                        <exclude>com/btl/ltnc/ui/**</exclude>
+                        <exclude>com/btl/ltnc/ui/controller/**</exclude>
+                        <exclude>com/btl/ltnc/ui/App*</exclude>
+                        <exclude>com/btl/ltnc/ui/Async*</exclude>
+                        <exclude>com/btl/ltnc/ui/AuctionStore*</exclude>
+                        <exclude>com/btl/ltnc/ui/Dialogs*</exclude>
+                        <exclude>com/btl/ltnc/ui/Notice*</exclude>
                     </excludes>
                 </configuration>
                 <executions>
@@ -133,6 +140,11 @@
                                     <limits>
                                         <limit>
                                             <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.60</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
                                             <value>COVEREDRATIO</value>
                                             <minimum>0.60</minimum>
                                         </limit>

@@ -19,7 +19,7 @@ Nhiều người đặt giá cùng lúc vẫn cho kết quả đúng nhờ khóa
 | Ngôn ngữ | Java, JDK 21 |
 | Giao diện | JavaFX 21 (FXML) |
 | Xây dựng | Maven 3.9 trở lên |
-| Kiểm thử | JUnit 5, JaCoCo (ngưỡng 60% dòng) |
+| Kiểm thử | JUnit 5, JaCoCo (ngưỡng 60% dòng và 60% nhánh) |
 | Quy ước code | Checkstyle (`config/checkstyle.xml`) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`) |
 
@@ -166,7 +166,7 @@ trên giao diện ghi riêng trong [docs/KIEM_THU.md](docs/KIEM_THU.md).
 - [x] Kiến trúc Client–Server nhiều client đồng thời (Java Socket)
 - [x] MVC: FXML + Controller + `AuctionGateway` + DAO
 - [x] Maven và quy ước code (Checkstyle)
-- [x] Unit test JUnit (76 ca) và JaCoCo ngưỡng 60% cho phần lõi
+- [x] Unit test JUnit (218 ca) và JaCoCo ngưỡng 60% dòng, 60% nhánh
 - [x] CI/CD: GitHub Actions chạy Checkstyle và `mvn clean verify`
 - [x] Lưu dữ liệu bằng Serialization, khởi động lại server vẫn còn phiên và giá
 
@@ -178,7 +178,10 @@ trên giao diện ghi riêng trong [docs/KIEM_THU.md](docs/KIEM_THU.md).
 
 ## Test
 
-`mvn clean verify` chạy JUnit và JaCoCo (ngưỡng 60% dòng). Coverage **không tính** gói `ui`, nên con số 60% chỉ áp dụng cho lõi nghiệp vụ và mạng, không phải toàn bộ source. Muốn đo toàn bộ cần thêm test cho giao diện.
+`mvn clean verify` chạy JUnit và JaCoCo (ngưỡng 60% dòng và 60% nhánh; hiện đạt khoảng 93% dòng, 86% nhánh).
+Coverage **không tính** các lớp cần JavaFX toolkit để chạy: `ui/controller/**`, `App`, `Async`, `AuctionStore`,
+`Dialogs`, `Notice` (CI không có màn hình). Các lớp giao diện viết bằng Java thuần (`Hints`, `LogEntry`, `BidHistory`,
+`Formatters`) vẫn được tính và có test.
 Báo cáo nằm ở `target/site/jacoco/index.html`. Trên GitHub, mỗi lần CI chạy đều lưu báo cáo này 14 ngày: mở tab
 Actions, chọn lần chạy, tải `jacoco-report` ở mục Artifacts. Checkstyle chạy tự động ở phase `validate` (cả `src/main`
 và `src/test`), nên `mvn verify` sẽ báo lỗi nếu sai quy ước code.
