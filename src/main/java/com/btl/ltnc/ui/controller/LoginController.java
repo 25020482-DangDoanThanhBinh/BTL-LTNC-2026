@@ -12,7 +12,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-/** Controller xu ly man hinh dang nhap. */
 LoginController {
     @FXML
     private TextField usernameField;
