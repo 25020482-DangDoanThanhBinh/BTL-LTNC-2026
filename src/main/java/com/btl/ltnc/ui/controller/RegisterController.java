@@ -15,12 +15,14 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
-/** Man hinh dang ky. */
+/** Controller xu ly man hinh dang ky tai khoan. */
 public class RegisterController {
     @FXML
     private TextField usernameField;
     @FXML
     private PasswordField passwordField;
+    @FXML
+    private PasswordField confirmPasswordField;
     @FXML
     private TextField emailField;
     @FXML
@@ -39,11 +41,11 @@ public class RegisterController {
     private Button backButton;
     private boolean busy;
 
-    /** Dang gui yeu cau thi khoa o nhap va ca nut Quay lai. */
     private void setBusy(boolean value) {
         busy = value;
         usernameField.setDisable(value);
         passwordField.setDisable(value);
+        confirmPasswordField.setDisable(value);
         emailField.setDisable(value);
         roleBox.setDisable(value);
         balanceField.setDisable(value);
@@ -74,20 +76,53 @@ public class RegisterController {
         if (busy) {
             return;
         }
-        double balance;
-        try {
-            balance = "BIDDER".equals(roleBox.getValue()) ? Formatters.number(balanceField.getText()) : 0;
-        } catch (NumberFormatException ex) {
-            Notice.error(messageLabel, "Số dư phải là số nguyên, ví dụ 50.000.000");
+        String username = usernameField.getText() == null ? "" : usernameField.getText().trim();
+        String password = passwordField.getText() == null ? "" : passwordField.getText();
+        String confirmPassword = confirmPasswordField.getText() == null ? "" : confirmPasswordField.getText();
+        String email = emailField.getText() == null ? "" : emailField.getText().trim();
+        String role = roleBox.getValue();
+
+        if (username.length() < 3) {
+            Notice.error(messageLabel, "Tên đăng nhập phải có ít nhất 3 ký tự.");
+            usernameField.requestFocus();
             return;
         }
-        String username = usernameField.getText();
-        String password = passwordField.getText();
-        String email = emailField.getText();
-        String role = roleBox.getValue();
+        if (password.length() < 4) {
+            Notice.error(messageLabel, "Mật khẩu phải có tối thiểu 4 ký tự.");
+            passwordField.requestFocus();
+            return;
+        }
+        if (!password.equals(confirmPassword)) {
+            Notice.error(messageLabel, "Mật khẩu xác nhận không khớp.");
+            confirmPasswordField.requestFocus();
+            return;
+        }
+        if (email.isEmpty() || !email.contains("@") || email.startsWith("@") || email.endsWith("@")) {
+            Notice.error(messageLabel, "Vui lòng nhập địa chỉ email hợp lệ.");
+            emailField.requestFocus();
+            return;
+        }
+
+        double balance = 0;
+        if ("BIDDER".equals(role)) {
+            try {
+                balance = Formatters.number(balanceField.getText());
+            } catch (NumberFormatException ex) {
+                Notice.error(messageLabel, "Số dư phải là số nguyên, ví dụ 50.000.000");
+                balanceField.requestFocus();
+                return;
+            }
+            if (balance < 0) {
+                Notice.error(messageLabel, "Số dư ban đầu không được âm.");
+                balanceField.requestFocus();
+                return;
+            }
+        }
+
         setBusy(true);
         Notice.info(messageLabel, "Đang xử lý…");
-        Async.run(() -> Session.getInstance().connect().register(username, password, email, role, balance),
+        final double finalBalance = balance;
+        Async.run(() -> Session.getInstance().connect().register(username, password, email, role, finalBalance),
                 user -> {
                     setBusy(false);
                     Notice.success(messageLabel, "Đăng ký thành công, hãy quay lại để đăng nhập");
@@ -99,6 +134,9 @@ public class RegisterController {
 
     @FXML
     private void handleBack() throws IOException {
+        if (busy) {
+            return;
+        }
         App.showLogin();
     }
 }

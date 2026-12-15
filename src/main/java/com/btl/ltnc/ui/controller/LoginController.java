@@ -12,7 +12,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-/** Man hinh dang nhap. */
+/** Controller xu ly man hinh dang nhap. */
 public class LoginController {
     @FXML
     private TextField usernameField;
@@ -27,7 +27,6 @@ public class LoginController {
 
     private boolean busy;
 
-    /** Dang gui yeu cau thi khoa o nhap va nut, de khong sua hay chuyen man hinh giua chung. */
     private void setBusy(boolean value) {
         busy = value;
         usernameField.setDisable(value);
@@ -41,10 +40,20 @@ public class LoginController {
         if (busy) {
             return;
         }
+        String username = usernameField.getText() == null ? "" : usernameField.getText().trim();
+        String password = passwordField.getText() == null ? "" : passwordField.getText();
+        if (username.isEmpty()) {
+            Notice.error(messageLabel, "Vui lòng nhập tên đăng nhập.");
+            usernameField.requestFocus();
+            return;
+        }
+        if (password.isEmpty()) {
+            Notice.error(messageLabel, "Vui lòng nhập mật khẩu.");
+            passwordField.requestFocus();
+            return;
+        }
         setBusy(true);
         Notice.info(messageLabel, "Đang đăng nhập…");
-        String username = usernameField.getText();
-        String password = passwordField.getText();
         Async.run(() -> Session.getInstance().connect().login(username, password), this::openMain,
                 error -> {
                     setBusy(false);
@@ -67,6 +76,9 @@ public class LoginController {
 
     @FXML
     private void handleOpenRegister() throws IOException {
-        App.show("register", 480, 640);
+        if (busy) {
+            return;
+        }
+        App.show("register", 500, 680);
     }
 }
