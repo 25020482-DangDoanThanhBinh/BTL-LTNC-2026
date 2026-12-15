@@ -2,21 +2,38 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.control.PasswordField?>
 
-<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-    fx:controller="com.btl.ltnc.ui.controller.LoginController" spacing="6">
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.btl.ltnc.ui.controller.LoginController"
+      stylesheets="@../css/auth.css"
+      styleClass="auth-root"
+      alignment="CENTER"
+      spacing="12">
     <padding>
-        <Insets top="18" right="18" bottom="18" left="18"/>
+        <Insets top="24" right="28" bottom="24" left="28"/>
     </padding>
-    <Label text="Hệ thống đấu giá trực tuyến" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
-    <Label text="Tên đăng nhập"/>
-    <TextField fx:id="usernameField" promptText="vd: nguoimua1"/>
-    <Label text="Mật khẩu"/>
-    <PasswordField fx:id="passwordField" promptText="Nhập mật khẩu"/>
-    <Button fx:id="loginButton" text="Đăng nhập" defaultButton="true" onAction="#handleLogin"/>
-    <Button fx:id="registerButton" text="Đăng ký tài khoản mới" onAction="#handleOpenRegister"/>
-    <Label fx:id="messageLabel" wrapText="true"/>
+    <VBox styleClass="auth-card" spacing="10" maxWidth="400">
+        <Label text="Hệ thống đấu giá trực tuyến" styleClass="auth-title"/>
+        <Label text="Đăng nhập để tham gia hoặc quản lý phiên đấu giá" styleClass="auth-subtitle"/>
+        <Separator/>
+        <Label text="Tên đăng nhập" styleClass="field-label"/>
+        <TextField fx:id="usernameField" promptText="vd: nguoimua1" styleClass="input-field"/>
+        <Label text="Mật khẩu" styleClass="field-label"/>
+        <PasswordField fx:id="passwordField" promptText="Nhập mật khẩu" styleClass="input-field"/>
+        <VBox spacing="8">
+            <padding>
+                <Insets top="6" right="0" bottom="2" left="0"/>
+            </padding>
+            <Button fx:id="loginButton" text="Đăng nhập" defaultButton="true" maxWidth="Infinity"
+                    onAction="#handleLogin" styleClass="primary-btn"/>
+            <Button fx:id="registerButton" text="Chưa có tài khoản? Đăng ký ngay" maxWidth="Infinity"
+                    onAction="#handleOpenRegister" styleClass="secondary-btn"/>
+        </VBox>
+        <Label fx:id="messageLabel" wrapText="true" styleClass="hint-label"/>
+    </VBox>
 </VBox>
