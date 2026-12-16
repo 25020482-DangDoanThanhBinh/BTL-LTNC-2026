@@ -38,6 +38,12 @@ public class AuctionDetailController {
     @FXML
     private TextField amountField;
     @FXML
+    private Button step1Button;
+    @FXML
+    private Button step2Button;
+    @FXML
+    private Button step5Button;
+    @FXML
     private Button bidButton;
     @FXML
     private TextArea logArea;
@@ -107,9 +113,13 @@ public class AuctionDetailController {
     private void updateButton() {
         String reason = Hints.bidBlocked(auction == null ? null : auction.status(),
                 Session.getInstance().user().role(), sending, App.store().offline().get());
-        bidButton.setDisable(reason != null);
-        amountField.setDisable(reason != null);
-        hintLabel.setText(reason == null ? "" : reason);
+        boolean blocked = reason != null;
+        bidButton.setDisable(blocked);
+        amountField.setDisable(blocked);
+        step1Button.setDisable(blocked);
+        step2Button.setDisable(blocked);
+        step5Button.setDisable(blocked);
+        hintLabel.setText(blocked ? reason : "");
     }
 
     private void tick() {
@@ -124,6 +134,29 @@ public class AuctionDetailController {
         }
         boolean ended = a.status() == AuctionStatus.FINISHED || a.status() == AuctionStatus.PAID;
         return (ended ? "\nNgười thắng: " : "\nNgười dẫn đầu: ") + (a.leader() == null ? "Chưa có" : a.leader());
+    }
+
+    @FXML
+    private void handleQuickStep1() {
+        applyQuickStep(1);
+    }
+
+    @FXML
+    private void handleQuickStep2() {
+        applyQuickStep(2);
+    }
+
+    @FXML
+    private void handleQuickStep5() {
+        applyQuickStep(5);
+    }
+
+    private void applyQuickStep(int steps) {
+        if (auction == null) {
+            return;
+        }
+        double target = auction.currentPrice() + auction.increment() * steps;
+        amountField.setText(Formatters.amount(target));
     }
 
     @FXML
