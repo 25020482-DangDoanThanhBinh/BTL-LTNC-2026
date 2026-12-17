@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.TextArea?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+    fx:controller="com.btl.ltnc.ui.controller.AuctionDetailController" spacing="6" prefWidth="360">
+    <padding>
+        <Insets top="18" right="18" bottom="18" left="18"/>
+    </padding>
+    <Label fx:id="titleLabel" wrapText="true" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+    <Label fx:id="infoLabel" wrapText="true" minHeight="-Infinity"/>
+    <Label fx:id="countdownLabel" style="-fx-font-weight: bold;"/>
+    <Label text="Số tiền đặt giá (VND)"/>
+    <TextField fx:id="amountField" promptText="vd: 30.500.000"/>
+    <Label fx:id="priceNoteLabel" wrapText="true" minHeight="-Infinity"/>
+    <Button fx:id="bidButton" text="Đặt giá" onAction="#handleBid"/>
+    <Label fx:id="hintLabel" wrapText="true" minHeight="-Infinity" style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
+    <Label fx:id="messageLabel" wrapText="true" minHeight="-Infinity"/>
+    <Label text="Đấu giá tự động: mức tối đa (VND)"/>
+    <TextField fx:id="autoMaxField" promptText="vd: 50.000.000"/>
+    <HBox spacing="8">
+        <Button fx:id="autoButton" text="Bật tự động" onAction="#handleAutoBid"/>
+        <Button fx:id="cancelAutoButton" text="Tắt tự động" onAction="#handleCancelAuto"/>
+    </HBox>
+    <Label text="Hệ thống đặt giá thay bạn, mỗi lần chỉ tăng vừa đủ để dẫn đầu và không vượt mức tối đa. Lệnh do máy chủ giữ nên vẫn chạy khi bạn đăng xuất; muốn dừng thì bấm Tắt tự động."
+        wrapText="true" minHeight="-Infinity" style="-fx-font-size: 11px; -fx-text-fill: #64748b;"/>
+    <Label fx:id="autoStatusLabel" wrapText="true" minHeight="-Infinity"/>
+    <Label text="Cập nhật trực tiếp của phiên này (từ lúc bạn đăng nhập)" wrapText="true"
+        minHeight="-Infinity"/>
+    <TextArea fx:id="logArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
+</VBox>
